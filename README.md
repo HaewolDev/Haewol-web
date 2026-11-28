@@ -1,0 +1,113 @@
+# 해월 HAEWOL
+
+해파리의 보라·민트빛을 담은 게임개발팀 공식 웹사이트입니다. React + TypeScript + Vite로 작성했으며, 이번 작업에서는 배포하지 않았습니다.
+
+## 로컬 실행
+
+Node.js 22.12 이상(이 작업에서는 24 사용)이 필요합니다.
+
+```powershell
+npm install
+npm run dev
+```
+
+브라우저에서 http://127.0.0.1:5173 을 엽니다.
+
+```powershell
+npm test
+npm run build
+npm run preview
+```
+
+`preview`는 프로덕션 빌드 확인용이며 로컬 편집 체험을 제공하지 않습니다. 편집 체험은 `npm run dev`로 실행하세요.
+
+## 페이지
+
+| 주소 | 내용 |
+| --- | --- |
+| `/` | 해파리 아트워크, 프로젝트, 팀 소개, 모집 안내 |
+| `/projects` | 진행 상태 필터와 프로젝트 목록 |
+| `/projects/:id` | 프로젝트 상세 |
+| `/about` | 해월 소개 |
+| `/members` | 팀원 목록 |
+| `/members/:id` | 개인 프로필 |
+| `/join` | 개인 지원과 IGT 지원 구분, FAQ |
+| `/join/haewol` | 해월 팀원 지원 |
+| `/join/igt` | 해월 IGT(인디게임팀) 지원 |
+| `/support` | 후원 준비 중 안내, 사이트 공유 |
+| `/admin` | 로그인 및 콘텐츠 편집 |
+
+현재 프로젝트와 팀원은 **화면 구성용 예시**입니다. 실제 인물이나 개발 실적으로 표시하지 않습니다. 모집 접수는 기본적으로 닫혀 있고, 계좌·결제 기능은 없습니다.
+
+## 지금 사용할 수 있는 관리자 편집
+
+1. 개발 서버에서 `/admin`을 방문합니다.
+2. **로컬 편집 체험하기**를 선택합니다.
+3. 홈 문구, 팀 소개, 프로젝트, 프로필, 모집 안내, 공식 채널을 편집합니다.
+4. **변경 사항 저장**을 누르고 **사이트 보기**에서 확인합니다.
+
+이 모드의 저장 범위는 **현재 브라우저의 현재 주소**입니다. `localhost`와 `127.0.0.1`의 저장 공간도 다릅니다. 실제 관리자 인증이 아니며, 다른 방문자에게 동기화되지 않습니다. 프로덕션 빌드에서는 자동으로 제외됩니다. Supabase가 설정되면 로컬 체험 대신 실제 로그인만 제공됩니다.
+
+- 프로젝트와 팀원 추가·삭제, 콘텐츠 JSON 백업·가져오기를 지원합니다.
+- 저장하지 않은 상태에서 페이지를 이동하면 확인 창을 표시합니다.
+- 원격 저장 시 revision을 비교하여 다른 관리자의 수정 내용을 덮어쓰지 않도록 합니다.
+- 이미지 업로드 서비스는 아직 연결하지 않았습니다. `public/images/` 파일 경로 또는 공개 HTTPS 이미지 URL을 등록할 수 있습니다.
+- 지원서는 두 모집 유형에 각각 연결하는 외부 폼 방식입니다. URL을 등록하고 **지원 접수 시작**을 켜야 실제 지원 버튼이 활성화됩니다.
+
+## 실제 관리자 로그인 연결 — 사용자가 할 일
+
+Vercel 계정 없이도 Supabase는 별도로 연결할 수 있습니다. 지금 하지 않아도 프런트엔드 확인에 지장이 없습니다.
+
+1. Supabase 프로젝트를 생성합니다.
+2. SQL Editor에서 `supabase/schema.sql`을 **한 번** 실행합니다. 공개 콘텐츠 테이블, 관리자 목록, RLS 정책이 생성됩니다.
+3. Authentication → Users에서 관리자 계정을 생성합니다. 공개 회원가입은 사용하지 않습니다. 필요하지 않으면 Supabase 설정에서 회원가입을 비활성화하세요.
+4. 관리자 계정의 UUID를 복사하여 SQL Editor에서 등록합니다.
+
+   ```sql
+   insert into public.admins (user_id) values ('관리자_AUTH_USER_UUID');
+   ```
+
+5. `.env.example`을 `.env.local`로 복사하고 프로젝트 URL과 **publishable key**를 입력합니다. 기존 프로젝트의 anon key도 클라이언트용 키입니다. `service_role` 또는 secret key를 입력하면 안 됩니다.
+
+   ```dotenv
+   VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+   VITE_SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
+   ```
+
+6. 개발 서버를 재시작하고 `/admin`에서 로그인합니다.
+7. 로컬에서 작성한 콘텐츠는 먼저 JSON 백업으로 내보낸 후 실제 관리자 화면에서 가져와 저장하세요. 서버 콘텐츠는 첫 저장 전까지 기본 예시를 표시합니다.
+
+RLS는 방문자의 읽기만 허용하고, 등록된 관리자만 콘텐츠를 만들거나 수정하도록 제한합니다. 관리자 목록은 클라이언트에서 변경할 수 없습니다. 공개 콘텐츠 문서에는 비공개 메모, 지원서, 개인정보를 넣지 마세요.
+
+설계 참고: [Supabase 비밀번호 로그인](https://supabase.com/docs/guides/auth/passwords), [Supabase RLS](https://supabase.com/docs/guides/database/postgres/row-level-security).
+
+## Impeccable
+
+공식 [pbakaus/impeccable](https://github.com/pbakaus/impeccable)의 Codex 스킬 4.11.1을 `C:/Users/user/.codex/skills/impeccable`에 설치했습니다. 프로젝트 컨텍스트 로딩, polish·craft-floor 지침, 데스크톱·모바일 화면 캡처, 소스 탐지 검사를 실행했습니다.
+
+```powershell
+& "$env:USERPROFILE\.codex\skills\impeccable\scripts\impeccable.cmd" context --target src/App.tsx
+& "$env:USERPROFILE\.codex\skills\impeccable\scripts\impeccable.cmd" shot http://127.0.0.1:5173/ --viewport 1440x1000,390x844 --full --out .qa/home
+```
+
+제품 맥락은 `PRODUCT.md`, 실제 디자인 규칙은 `DESIGN.md`, 화면 방향은 `docs/direction.md`에 기록했습니다.
+
+## Motion Ref 애니메이션
+
+[joepUI/motion-ref-skill](https://github.com/joepUI/motion-ref-skill)을 `C:/Users/user/.codex/skills/motion-ref-skill`에 설치하고 적용했습니다. 내부 스킬 이름은 `motion-ref`입니다. 이후 Codex를 재시작하면 새 스킬이 목록에 반영됩니다.
+
+- 첫 화면의 해파리·빛 움직임과 제목 순차 등장
+- 프로젝트·팀원·모집 목록의 제한된 순차 등장
+- 버튼 피드백, 모바일 메뉴, FAQ 펼침·접힘, 관리자 확인창
+- 시스템의 움직임 줄이기와 사이트 내 중지 버튼, 브라우저 설정 유지
+
+추가 런타임 의존성은 없습니다. 동작과 조정 위치는 `docs/motion.md`, 구현은 `src/motion.tsx`와 `src/motion.css`에 있습니다.
+
+## 이후 공개 준비
+
+- 실제 프로젝트·팀원 정보, 이미지, 지원서 URL, 공식 채널을 등록합니다.
+- 첨부 이미지를 공식 사이트에 공개할 사용 권한을 확인합니다. 현재는 요청한 로컬 시안에 사용했습니다.
+- 도메인을 구입한 후 사이트 메타데이터와 공유 이미지를 확정합니다.
+- Vercel 빌드와 SPA 경로 설정은 `vercel.json`에 준비되어 있습니다. 연결 절차와 관리자 기능의 배포 조건은 `docs/deployment.md`를 참고하세요.
+
+실제 Supabase 프로젝트가 제공되지 않아 로그인·RLS·원격 저장은 코드와 SQL을 준비한 상태이며, 실제 서비스 연결 검증은 남아 있습니다.

@@ -1,0 +1,111 @@
+/* Motion Ref: 02 button feedback, 05 navigation, 07 scroll, 11 ambient, 13 enter/exit. */
+:root {
+  --motion-press: 100ms;
+  --motion-feedback: 200ms;
+  --motion-expand: 300ms;
+}
+
+.motion-toggle {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 44px; padding: 6px 10px; flex-shrink: 0;
+  border: 1px solid #c7b5f626; border-radius: var(--radius-control);
+  background: #10101d66; color: var(--color-primary); font-size: .6875rem;
+}
+.motion-toggle:hover:not(:disabled) { border-color: #c7b5f669; color: var(--color-text); }
+.motion-toggle:disabled { cursor: default; color: var(--color-muted); }
+.hero-tools, .footer-controls { display: flex; align-items: center; gap: 24px; }
+.footer-controls { flex-wrap: wrap; }
+
+/* Six low-contrast specks, restricted to the original artwork. No pointer tracking or scroll loop. */
+.hero-motes { position: absolute; inset: 0; pointer-events: none; }
+.hero-motes i {
+  position: absolute; left: var(--x); top: var(--y); width: 3px; height: 3px;
+  border-radius: 50%; background: var(--color-primary); opacity: .2;
+  animation: sea-mote 13s ease-in-out var(--phase) infinite;
+}
+.hero-motes i:nth-child(even) { background: var(--color-mint); width: 2px; height: 2px; }
+.hero-art[data-ambient-paused="true"] img, .hero-art[data-ambient-paused="true"] .hero-motes i { animation-play-state: paused; }
+@keyframes sea-mote {
+  0%, 100% { transform: translate(0, 12px); opacity: .12; }
+  50% { transform: translate(10px, -20px); opacity: .65; }
+}
+
+.button, .icon-button, .filter-button {
+  transition: transform var(--motion-feedback) var(--ease-out), color var(--motion-feedback), background-color var(--motion-feedback), border-color var(--motion-feedback);
+}
+.button:active:not(:disabled), .icon-button:active:not(:disabled), .filter-button:active:not(:disabled) {
+  transform: scale(.97); transition-duration: var(--motion-press);
+}
+.text-link svg, .button svg, .join-option-icon {
+  transition: transform var(--motion-feedback) var(--ease-out);
+}
+.desktop-nav a::after {
+  content: ''; position: absolute; width: 16px; height: 2px;
+  background: var(--color-primary); bottom: 3px; left: calc(50% - 8px);
+  transform: scaleX(0); opacity: .5;
+  transition: transform var(--motion-feedback) var(--ease-out), opacity var(--motion-feedback);
+}
+.desktop-nav a.active::after { transform: scaleX(1); opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .button:hover:not(:disabled) svg { transform: translateY(-2px); }
+  .button:active:not(:disabled) { transform: scale(.97); }
+  .text-link:hover svg { transform: translateX(3px); }
+  .join-option:hover .join-option-icon { transform: translateY(-4px); }
+  .desktop-nav a:hover::after { transform: scaleX(1); }
+}
+
+.mobile-nav-panel { display: none; }
+.menu-glyph { position: relative; width: 22px; height: 20px; }
+.menu-glyph i { position: absolute; height: 1.5px; width: 22px; left: 0; background: currentColor; border-radius: 2px; transition: transform var(--motion-feedback) ease, opacity var(--motion-feedback); }
+.menu-glyph i:nth-child(1) { top: 2px; }
+.menu-glyph i:nth-child(2) { top: 9px; }
+.menu-glyph i:nth-child(3) { top: 16px; }
+.menu-toggle[aria-expanded="true"] .menu-glyph i:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.menu-toggle[aria-expanded="true"] .menu-glyph i:nth-child(2) { opacity: 0; }
+.menu-toggle[aria-expanded="true"] .menu-glyph i:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+.faq-answer { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows var(--motion-expand) var(--ease-out), opacity var(--motion-feedback); }
+.faq-answer > div { overflow: hidden; min-height: 0; }
+.faq-item.is-open .faq-answer { grid-template-rows: 1fr; opacity: 1; }
+.faq-trigger svg { transition: transform var(--motion-feedback) ease; }
+.faq-item.is-open .faq-trigger svg { transform: rotate(45deg); }
+.faq-trigger:hover { color: var(--color-primary); }
+
+.confirm-dialog[open] { animation: dialog-enter 250ms var(--ease-out); }
+.confirm-dialog[open]::backdrop { animation: backdrop-enter 200ms ease; }
+.success-message { animation: feedback-enter 300ms var(--ease-out); }
+@keyframes dialog-enter { from { opacity: 0; transform: scale(.95); } to { opacity: 1; transform: scale(1); } }
+@keyframes backdrop-enter { from { opacity: 0; } to { opacity: 1; } }
+@keyframes feedback-enter { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (max-width: 640px) {
+  .mobile-nav-panel {
+    position: absolute; left: 0; right: 0; top: 74px;
+    display: grid; grid-template-rows: 0fr;
+    transition: grid-template-rows var(--motion-expand) var(--ease-out);
+  }
+  .mobile-nav-panel.is-open { grid-template-rows: 1fr; }
+  .mobile-nav-clip { overflow: hidden; min-height: 0; }
+  .mobile-nav { opacity: 0; transform: translateY(-8px); transition: opacity var(--motion-feedback), transform var(--motion-expand) var(--ease-out); }
+  .mobile-nav-panel.is-open .mobile-nav { opacity: 1; transform: translateY(0); }
+  .hero-tools { flex-direction: column; align-items: flex-end; gap: 4px; }
+  .hero-bottom { gap: 12px; }
+  .hero-tools .motion-toggle { font-size: .625rem; padding-inline: 8px; }
+  .footer-controls { gap: 12px; }
+}
+
+/* Both CSS motion and JS entrances respect the same preference. State changes still work. */
+html[data-motion="off"] { scroll-behavior: auto; }
+html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="off"] *::after { animation: none !important; transition: none !important; }
+html[data-motion="off"] .button:hover, html[data-motion="off"] .button:active,
+html[data-motion="off"] .icon-button:active, html[data-motion="off"] .filter-button:active,
+html[data-motion="off"] .project-card:hover .project-art,
+html[data-motion="off"] .button:hover svg, html[data-motion="off"] .text-link:hover svg, html[data-motion="off"] .join-option:hover .join-option-icon { transform: none; }
+html[data-motion="off"] .member-card:hover .member-avatar > svg { transform: rotate(-13deg); }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .button:hover, .button:active, .icon-button:active, .filter-button:active,
+  .project-card:hover .project-art, .button:hover svg, .text-link:hover svg, .join-option:hover .join-option-icon { transform: none; }
+  .member-card:hover .member-avatar > svg { transform: rotate(-13deg); }
+}

@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-28T06:40:00Z",
+  "title": "Design System: 해월",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "해파리 라일락"
+      },
+      "mint": {
+        "role": "secondary",
+        "displayName": "바다의 민트빛"
+      },
+      "background": {
+        "role": "neutral",
+        "displayName": "깊은 남색"
+      }
+    },
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "페이지 진입과 짧은 상호작용의 감속"
+      },
+      {
+        "name": "jellyfish-drift",
+        "value": "13s ease-in-out infinite",
+        "purpose": "첫 화면 그림과 여섯 빛에 한정. 화면 밖·숨겨진 탭에서 정지."
+      },
+      {
+        "name": "content-enter",
+        "value": "400ms; translateY(20px)",
+        "purpose": "제목 진입; 목록은 300ms + 항목별 60ms 지연, 최대 600ms"
+      },
+      {
+        "name": "feedback",
+        "value": "100ms press; 200ms feedback; 300ms expand",
+        "purpose": "버튼, 메뉴, FAQ. 시스템 움직임 줄이기와 수동 중지 설정을 따름."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact-desktop",
+        "value": "1100px"
+      },
+      {
+        "name": "tablet",
+        "value": "800px"
+      },
+      {
+        "name": "mobile",
+        "value": "640px"
+      },
+      {
+        "name": "narrow",
+        "value": "370px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "주요 버튼",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "페이지의 주요 행동",
+      "html": "<button class=\"ds-primary\">변경 사항 저장</button>",
+      "css": ".ds-primary{background:var(--color-primary,#c7b5f6);color:#21172f;border:1px solid transparent;border-radius:7px;padding:13px 23px;min-height:50px;font:600 15px sans-serif;cursor:pointer}.ds-primary:hover{background:#ddcffb}.ds-primary:focus-visible{outline:2px solid #9bd8cf;outline-offset:5px}.ds-primary:active{background:#b8a1ee}"
+    },
+    {
+      "name": "보조 버튼",
+      "kind": "button",
+      "description": "둘러보기와 취소",
+      "html": "<button class=\"ds-outline\">팀원 만나보기</button>",
+      "css": ".ds-outline{border:1px solid #4b435e;border-radius:7px;background:transparent;color:#e0d9ee;padding:13px 23px;min-height:50px;font:600 15px sans-serif;cursor:pointer}.ds-outline:hover{background:#262034;border-color:#8c77b0}.ds-outline:focus-visible{outline:2px solid #9bd8cf;outline-offset:5px}"
+    },
+    {
+      "name": "텍스트 입력",
+      "kind": "input",
+      "description": "관리자 콘텐츠 입력",
+      "html": "<label class=\"ds-label\">프로젝트 이름<input class=\"ds-input\" placeholder=\"새 프로젝트\"/></label>",
+      "css": ".ds-label{display:grid;gap:9px;color:#ded3e9;font:14px sans-serif}.ds-input{background:#14111f;border:1px solid #51425f;color:#eee5f7;border-radius:6px;padding:11px 13px;font:16px sans-serif;caret-color:#9bd8cf}.ds-input::placeholder{color:#aa99bf}.ds-input:focus-visible{outline:2px solid #9bd8cf;outline-offset:5px;border-color:#c7b5f6}"
+    },
+    {
+      "name": "진행 상태",
+      "kind": "chip",
+      "description": "프로젝트 개발 상태",
+      "html": "<span class=\"ds-status\">개발 중</span>",
+      "css": ".ds-status{display:inline-flex;border-radius:4px;padding:3px 9px;font:12px sans-serif;line-height:1.7;background:#2c233e;color:#bbade0}"
+    },
+    {
+      "name": "메뉴 링크",
+      "kind": "nav",
+      "description": "공개 페이지 주요 메뉴",
+      "html": "<nav><a class=\"ds-nav\" href=\"#projects\">프로젝트</a></nav>",
+      "css": ".ds-nav{display:inline-block;padding:12px 0;color:#c1b9cf;font:14px sans-serif;text-decoration:none}.ds-nav:hover{color:#eee5ff}.ds-nav:focus-visible{outline:2px solid #9bd8cf;outline-offset:5px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "빛이 머무는 바다",
+    "overview": "첨부된 해파리 그림의 라일락, 남색, 민트가 시각적 기준입니다. 공개 페이지는 그림과 콘텐츠에 집중하고, 관리자 화면은 같은 색을 사용하되 촘촘한 편집 구조를 제공합니다.",
+    "keyCharacteristics": [
+      "한국어 중심 타이포그래피",
+      "절제된 해파리 심벌",
+      "큰 이미지",
+      "얇은 구분선",
+      "분명한 상태 표시"
+    ]
+  }
+}

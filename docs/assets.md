@@ -1,0 +1,12 @@
+# Asset provenance
+
+| Asset | Source | Use |
+| --- | --- | --- |
+| `public/images/haewol-jellyfish.jpg` | User-supplied `C:/Users/user/Downloads/97af86cafc168ede502d698b7d6994c5.jpg`, copied unchanged | Homepage art and team introduction. Original image contains a creator signature; no authorship or license is claimed. Confirm publication permission before launch. |
+| `public/favicon.svg` and `JellyfishMark` | Original geometric SVG authored for this project | Team identity placeholder |
+| Project cover compositions | CSS typography and geometric orbits, authored for this project | Explicitly labeled fictional concept examples |
+| Member avatars | Original geometric jellyfish mark on colored fields | Explicitly labeled role examples |
+| Manrope Variable, Noto Sans KR Variable | Fontsource npm packages, OFL-1.1 | Self-hosted fonts; license files in the installed packages |
+| UI icons | lucide-react, ISC | Navigation, controls, status indicators |
+
+No raster image was generated or edited. Images are displayed through CSS sizing and edge fades; the original file is preserved.

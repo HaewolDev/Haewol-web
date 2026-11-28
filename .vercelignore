@@ -1,0 +1,9 @@
+.git
+.qa
+.impeccable
+.env
+.env.*
+!.env.example
+node_modules
+dist
+*.tsbuildinfo
