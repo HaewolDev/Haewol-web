@@ -88,7 +88,7 @@ export type Project = z.infer<typeof projectSchema>;
 export type Member = z.infer<typeof memberSchema>;
 
 // Public content captured from site_content revision 25 on 2026-11-29.
-// Render it immediately while editable content refreshes from the server.
+// Use as the local baseline; App waits for the server load before mounting pages.
 export const defaultContent: SiteContent = contentSchema.parse(contentSnapshot);
 
 export function validateContent(input: unknown): SiteContent {

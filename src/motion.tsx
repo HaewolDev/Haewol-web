@@ -90,24 +90,32 @@ export function useSectionScroll() {
   }, [enabled]);
 }
 
-/** Visible by default: unavailable APIs, interrupted motion and keyboard focus never hide content. */
-export function usePageMotion(root: RefObject<HTMLElement | null>) {
+/** Prepare entrances before paint; unavailable APIs, cleanup and focus always reveal content. */
+export function usePageMotion(root: RefObject<HTMLElement | null>, ready = true) {
   const { pathname } = useLocation();
   const { enabled } = useContext(MotionContext);
   const seen = useRef(new WeakSet<Element>());
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const container = root.current;
-    if (!container || !enabled || !('IntersectionObserver' in window) || !Element.prototype.animate) return;
+    if (!ready || !container || !enabled || !('IntersectionObserver' in window) || !Element.prototype.animate) return;
     const durationScale = /^\/(about|members|join)(\/|$)/i.test(pathname) ? 2 : 1;
     const playing = new Map<Element, Animation>();
+    const pending = new Set<Element>();
+    function reveal(element: Element) {
+      element.removeAttribute('data-reveal-pending');
+      pending.delete(element);
+    }
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
         const element = entry.target as HTMLElement;
         observer.unobserve(element);
-        if (seen.current.has(element)) continue;
+        if (seen.current.has(element)) { reveal(element); continue; }
         seen.current.add(element);
+        // Removing the preparation state and starting the animation happen in one
+        // callback, so there is no visible frame between them.
+        reveal(element);
         if (document.hidden || element.contains(document.activeElement)) continue;
         const fadeOnly = element.dataset.reveal === 'fade';
         const delay = Math.min(300, Math.max(0, Number(element.dataset.revealDelay) || 0));
@@ -121,10 +129,14 @@ export function usePageMotion(root: RefObject<HTMLElement | null>) {
     }, { rootMargin: '0px 0px 24px 0px', threshold: 0 });
 
     function observe(element: Element) {
-      if (element.matches('[data-reveal]') && !seen.current.has(element)) observer.observe(element);
-      element.querySelectorAll('[data-reveal]').forEach(child => {
-        if (!seen.current.has(child)) observer.observe(child);
-      });
+      function prepare(target: Element) {
+        if (seen.current.has(target) || pending.has(target)) return;
+        target.setAttribute('data-reveal-pending', '');
+        pending.add(target);
+        observer.observe(target);
+      }
+      if (element.matches('[data-reveal]')) prepare(element);
+      element.querySelectorAll('[data-reveal]').forEach(prepare);
     }
     observe(container);
     // Observe newly filtered cards and asynchronously loaded content without replaying existing elements.
@@ -134,7 +146,9 @@ export function usePageMotion(root: RefObject<HTMLElement | null>) {
         record.removedNodes.forEach(node => {
           if (!(node instanceof Element)) return;
           observer.unobserve(node);
+          reveal(node);
           node.querySelectorAll('[data-reveal]').forEach(child => observer.unobserve(child));
+          node.querySelectorAll('[data-reveal-pending]').forEach(reveal);
           for (const [element, animation] of playing) {
             if (node.contains(element)) { animation.cancel(); playing.delete(element); }
           }
@@ -146,7 +160,7 @@ export function usePageMotion(root: RefObject<HTMLElement | null>) {
     function revealFocused(event: FocusEvent) {
       if (!(event.target instanceof Element)) return;
       const element = event.target.closest('[data-reveal]');
-      if (element) { seen.current.add(element); observer.unobserve(element); }
+      if (element) { seen.current.add(element); observer.unobserve(element); reveal(element); }
       for (const [target, animation] of playing) {
         if (target.contains(event.target)) { animation.cancel(); playing.delete(target); }
       }
@@ -157,6 +171,7 @@ export function usePageMotion(root: RefObject<HTMLElement | null>) {
       mutations.disconnect();
       container.removeEventListener('focusin', revealFocused);
       playing.forEach(animation => animation.cancel());
+      pending.forEach(reveal);
     };
-  }, [enabled, pathname, root]);
+  }, [enabled, pathname, root, ready]);
 }

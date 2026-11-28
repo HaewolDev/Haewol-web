@@ -21,6 +21,8 @@ Motion Ref([joepUI/motion-ref-skill](https://github.com/joepUI/motion-ref-skill)
 | 확인창 | 250ms, 0.95배 → 원래 크기 | Motion Ref 13.3 |
 | 해파리 / 빛 | 13초, ease-in-out | 기존 해월 아트워크의 속도 유지; Motion Ref 11의 배경 움직임 접근 방식 적용 |
 
+콘텐츠를 불러오는 동안 본문은 마운트하지 않습니다. 로딩이 끝나면 `useLayoutEffect`에서 등장 요소의 대기 상태를 첫 페인트 전에 적용한 뒤, 화면에 들어올 때 한 번만 재생합니다. 움직임 줄이기·키보드 포커스·효과 정리 시에는 대기 상태를 해제합니다.
+
 `src/motion.tsx`는 환경 설정, 처음 보이는 요소의 등장, 배경 일시 정지를 담당합니다. `src/motion.css`는 메뉴·FAQ·버튼의 전환과 접근성 대체 상태를 담당합니다.
 
 ## 접근성과 실행 범위

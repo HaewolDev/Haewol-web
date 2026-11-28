@@ -1,4 +1,7 @@
 /* Motion Ref: 02 button feedback, 05 navigation, 07 scroll, 11 ambient, 13 enter/exit. */
+/* Set before paint and removed as the entrance starts, including its stagger delay. */
+[data-reveal-pending] { opacity: 0; }
+html[data-motion="off"] [data-reveal-pending] { opacity: 1; }
 :root {
   --motion-press: 100ms;
   --motion-feedback: 200ms;
@@ -88,6 +91,7 @@ html[data-motion="off"] .button:hover svg, html[data-motion="off"] .text-link:ho
 html[data-motion="off"] .member-card .member-avatar,
 html[data-motion="off"] .member-card .member-card-plus { transform: none; }
 @media (prefers-reduced-motion: reduce) {
+  [data-reveal-pending] { opacity: 1; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .button:hover, .button:active, .icon-button:active, .filter-button:active,
