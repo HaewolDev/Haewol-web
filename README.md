@@ -1,6 +1,10 @@
 # 해월 HAEWOL
 
-해파리의 보라·민트빛을 담은 게임개발팀 공식 웹사이트입니다. React + TypeScript + Vite와 Supabase를 사용합니다. Vercel 공개 배포는 GitHub 연동을 기다리고 있습니다.
+해파리의 보라·민트빛을 담은 게임개발팀 공식 웹사이트입니다. React + TypeScript + Vite와 Supabase를 사용합니다.
+
+- 공개 사이트: https://haewol-lemon.vercel.app
+- 관리자: https://haewol-lemon.vercel.app/admin
+- GitHub의 `main` 브랜치 변경 사항은 Vercel `haewol` 프로젝트에 자동 배포됩니다.
 
 ## 로컬 실행
 
@@ -108,10 +112,10 @@ RLS는 방문자의 읽기만 허용하고, 등록된 관리자만 콘텐츠를 
 ## 이후 공개 준비
 
 - 실제 프로젝트·팀원 정보, 이미지, 지원서 URL, 공식 채널을 등록합니다.
-- 첨부 이미지를 공식 사이트에 공개할 사용 권한을 확인합니다. 현재는 요청한 로컬 시안에 사용했습니다.
+- 첨부 이미지를 공식 사이트에 공개할 사용 권한을 확인합니다.
 - 도메인을 구입한 후 사이트 메타데이터와 공유 이미지를 확정합니다.
 - Vercel 빌드와 SPA 경로 설정은 `vercel.json`에 준비되어 있습니다. 연결 절차와 관리자 기능의 배포 조건은 `docs/deployment.md`를 참고하세요.
 
-Supabase의 공개 콘텐츠 API와 이메일 로그인 서비스 응답을 확인했습니다. 방문자 읽기, 비관리자 쓰기 차단, 관리자 목록 보호, 자기 권한 승격 차단을 실제 데이터베이스에서 검증했습니다. 등록된 관리자 권한으로 콘텐츠 저장 및 오래된 revision 거절도 확인했습니다. `supabase/verify-access.sql`과 `supabase/verify-admin.sql`로 재검증할 수 있으며 테스트 내용은 롤백됩니다. 실제 브라우저 로그인·저장 확인과 Vercel 배포 연결은 아직 남아 있습니다.
+Supabase의 공개 콘텐츠 API와 이메일 로그인 서비스 응답을 확인했습니다. 방문자 읽기, 비관리자 쓰기 차단, 관리자 목록 보호, 자기 권한 승격 차단을 실제 데이터베이스에서 검증했습니다. 등록된 관리자 권한으로 콘텐츠 저장 및 오래된 revision 거절도 확인했습니다. `supabase/verify-access.sql`과 `supabase/verify-admin.sql`로 재검증할 수 있으며 SQL 테스트 내용은 롤백됩니다. Vercel 공개 배포와 주요 페이지 응답을 확인했고, 실제 관리자 로그인 후 저장 → Supabase 데이터 → 새 홈페이지 반영 → 관리자 새로고침 유지까지 검증했습니다. 화면 테스트 문구는 원래 내용으로 복원해 다시 저장했으며, 로그인하지 않은 공개 API에서도 복원본을 확인했습니다.
 
 테이블 관련 보안·성능 지적 사항은 없습니다. Auth의 유출 비밀번호 차단은 현재 Free 플랜에서 지원하지 않아 비활성 경고가 있습니다. 해당 기능은 [Supabase Pro 이상](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection)에서 제공됩니다.
