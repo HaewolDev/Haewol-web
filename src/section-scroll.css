@@ -1,0 +1,27 @@
+html.section-scroll { scroll-snap-type: y mandatory; scroll-padding-top: var(--header-height); }
+[data-scroll-panel] { scroll-snap-align: start; scroll-snap-stop: always; }
+.home-panel.hero { min-height: calc(100svh - var(--header-height)); height: auto; max-height: none; }
+.home-panel.hero .hero-content { padding-top: clamp(48px, 15svh, 165px); padding-bottom: 48px; }
+.home-panel.projects-home { min-height: calc(100svh - var(--header-height)); display: flex; flex-direction: column; justify-content: center; padding-top: clamp(24px, 5svh, 64px); padding-bottom: clamp(24px, 5svh, 64px); }
+.section-scroll .site-footer { scroll-snap-align: end; scroll-snap-stop: always; }
+
+.about-page { max-width: 1440px; margin: auto; }
+.about-panel { min-height: calc(100svh - var(--header-height)); padding: clamp(24px, 5svh, 64px) var(--space-page); }
+.about-overview { display: flex; flex-direction: column; justify-content: center; }
+.about-overview .page-heading { margin-bottom: clamp(20px, 3svh, 36px); }
+.about-overview .about-intro { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(24px, 5vw, 72px); }
+.about-overview .about-image { height: clamp(240px, 48svh, 500px); }
+.about-panel.about-section { align-items: center; }
+
+@media (max-width: 640px) {
+  .home-panel.hero .hero-content { padding-top: clamp(36px, 7svh, 64px); }
+  .home-project-grid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(82vw, 360px); gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; padding: 8px 0 18px; }
+  .home-project-grid .project-card { scroll-snap-align: start; scroll-snap-stop: always; }
+  .about-overview .about-intro { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .about-overview .about-image { height: clamp(160px, 22svh, 240px); }
+  .about-panel.about-section { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.section-scroll { scroll-behavior: auto; }
+}

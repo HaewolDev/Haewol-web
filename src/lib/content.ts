@@ -6,6 +6,28 @@ export const externalUrl = z.union([z.literal(''), z.string().url('올바른 URL
 const imageUrl = z.union([z.literal(''), z.string().regex(/^\/images\/[a-zA-Z0-9_./-]+$/, '이미지 경로를 확인해 주세요.'), externalUrl]);
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, '영문 소문자, 숫자, 하이픈만 사용할 수 있습니다.').max(80);
 
+export const archiveCategories = ['소설', '그림', '음악', '개발일지'] as const;
+export const archiveEntrySchema = z.object({
+  id: slug,
+  category: z.enum(archiveCategories),
+  title: short,
+  author: short.max(80, '작성자는 80자 이내로 입력해 주세요.'),
+  date: z.iso.date('올바른 게시 날짜를 입력해 주세요.'),
+  summary: z.string().trim().max(300, '소개는 300자 이내로 입력해 주세요.'),
+  body: z.string().trim().max(50000, '본문은 50,000자 이내로 입력해 주세요.'),
+  image: imageUrl,
+  imageAlt: z.string().trim().max(300),
+  audio: externalUrl,
+  link: externalUrl,
+}).superRefine((entry, context) => {
+  const issue = (path: string, message: string) => context.addIssue({ code: 'custom', path: [path], message });
+  if ((entry.category === '소설' || entry.category === '개발일지') && !entry.body) issue('body', '소설과 개발일지는 본문을 입력해 주세요.');
+  if (entry.category === '그림' && !entry.image) issue('image', '게시할 그림을 올리거나 이미지 주소를 입력해 주세요.');
+  if (entry.image && !entry.imageAlt) issue('imageAlt', '그림을 보지 못하는 독자를 위해 이미지 설명을 입력해 주세요.');
+  if (entry.category === '음악' && !entry.audio && !entry.link) issue('audio', '음악 파일을 올리거나 감상 링크를 입력해 주세요.');
+});
+export type ArchiveEntry = z.infer<typeof archiveEntrySchema>;
+
 export const projectSchema = z.object({
   id: slug, name: short, subtitle: short, genre: short,
   status: z.enum(['개발 중', '공개 예정', '출시']),
@@ -26,14 +48,17 @@ export const contentSchema = z.object({
   site: z.object({
     heroTitle: short, heroDescription: text, teamTitle: short, teamIntro: text,
     manifesto: text, supportMessage: text,
+    history: z.string().trim().max(12000, '연혁은 12,000자 이내로 입력해 주세요.').default(''),
     contactEmail: z.union([z.literal(''), z.string().email('이메일 주소를 확인해 주세요.')]),
     discordUrl: externalUrl, githubUrl: externalUrl,
   }),
   projects: z.array(projectSchema).max(100),
   members: z.array(memberSchema).max(100),
+  // Older saved documents and backups predate the library.
+  archive: z.array(archiveEntrySchema).max(100, '자료실은 최대 100개까지 게시할 수 있습니다.').default([]),
   recruitment: z.object({ haewol: recruitmentSchema, igt: recruitmentSchema }),
 }).superRefine((data, context) => {
-  for (const key of ['projects', 'members'] as const) {
+  for (const key of ['projects', 'members', 'archive'] as const) {
     const ids = new Set<string>();
     data[key].forEach((entry, index) => {
       if (ids.has(entry.id)) context.addIssue({ code: z.ZodIssueCode.custom, path: [key, index, 'id'], message: '주소가 중복됩니다. 다른 슬러그를 입력해 주세요.' });
@@ -53,6 +78,7 @@ export type Member = z.infer<typeof memberSchema>;
 
 export const defaultContent: SiteContent = {
   version: 1,
+  archive: [],
   site: {
     heroTitle: '상상의 바다에,\n우리만의 빛을.',
     heroDescription: '작은 상상이 모여 하나의 세계가 되는 곳.\n우리는 게임을 만드는 팀, 해월입니다.',
@@ -60,6 +86,7 @@ export const defaultContent: SiteContent = {
     teamIntro: '깊은 바다에서 스스로 빛을 내는 해파리처럼, 해월은 우리만의 색을 가진 게임을 꿈꿉니다. 서로 다른 취향과 가능성이 만나, 아직 세상에 없던 경험을 만들어 갑니다.',
     manifesto: '누군가의 마음에 오래 머무는 장면.\n다시 한번 돌아가고 싶은 세계.\n우리는 그런 게임을 만들고 싶습니다.',
     supportMessage: '좋아하는 것을 만드는 일이 계속될 수 있도록. 해월의 다음 이야기를 응원해 주세요. 후원 방법이 준비되면 이곳에서 가장 먼저 안내하겠습니다.',
+    history: '',
     contactEmail: '', discordUrl: '', githubUrl: '',
   },
   projects: [
@@ -75,7 +102,7 @@ export const defaultContent: SiteContent = {
   ],
   recruitment: {
     haewol: { title: '당신의 빛을 더해 주세요.', description: '게임을 좋아하는 마음에서, 함께 만드는 즐거움으로. 해월의 일원이 되어 우리만의 세계를 만들어 갈 동료를 기다립니다.', roles: '게임 기획 · 스토리\n클라이언트 · 게임 프로그래밍\n2D / 3D 아트 · UI 디자인\n사운드 · 음악', expectations: '만들고 싶은 게임에 대한 이야기를 들려주세요.\n함께 작업하며 소통하는 과정을 소중히 여겨요.\n작은 결과물이라도 당신의 시선이 담겨 있다면 좋아요.', formUrl: '', open: false },
-    igt: { title: '팀의 가능성에, 더 넓은 바다를.', description: 'IGT는 인디게임팀을 뜻합니다. 해월 IGT는 인디게임팀 단위로 함께할 수 있는 별도의 지원 창구입니다. 팀의 색과 만들고 있는 이야기를 들려주세요.', roles: '인디게임팀 단위 지원\n팀 소개와 구성원 정보\n개발 중인 프로젝트 소개\n함께하고 싶은 활동 또는 협업 제안', expectations: '팀을 가장 잘 보여 주는 소개를 준비해 주세요.\n프로젝트의 현재 단계와 목표를 알려주세요.\n구체적인 협업 방식은 지원 안내가 열리면 공개됩니다.', formUrl: '', open: false },
+    igt: { title: '해월 IGT의 팀원이 되어 주세요.', description: 'IGT는 인디게임팀을 뜻합니다. 해월 IGT에서 함께 게임을 만들어 갈 팀원을 모집합니다. 관심 있는 분야와 만들고 싶은 게임 이야기를 들려주세요.', roles: '개인 · 팀원 지원\n자기소개와 관심 있는 분야\n본인의 작업물 또는 포트폴리오\n함께 만들고 싶은 게임 이야기', expectations: '본인을 소개하고 참여하고 싶은 분야를 알려주세요.\n직접 만든 작업물이나 참여한 프로젝트가 있다면 소개해 주세요.\n세부 모집 분야와 활동 안내는 모집 공고에서 확인해 주세요.', formUrl: '', open: false },
   },
 };
 

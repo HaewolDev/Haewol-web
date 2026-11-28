@@ -9,4 +9,4 @@
 | Manrope Variable, Noto Sans KR Variable | Fontsource npm packages, OFL-1.1 | Self-hosted fonts; license files in the installed packages |
 | UI icons | lucide-react, ISC | Navigation, controls, status indicators |
 
-No raster image was generated or edited. Images are displayed through CSS sizing and edge fades; the original file is preserved.
+The original image is preserved. The homepage now uses four separately generated layers in `public/images/jellyfish/`: `background.webp`, `bell.webp`, `arms.webp`, and `foreground.webp`. They were made with the built-in image generation tool using the original as the edit target, then encoded as WebP with alpha preserved (348,298 bytes total). The original image remains the loading/error fallback and the team introduction image. Full generation prompts are recorded in [jellyfish-generation.md](jellyfish-generation.md).

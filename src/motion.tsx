@@ -1,14 +1,18 @@
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
-import { Pause, Play } from 'lucide-react';
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useLocation } from 'react-router-dom';
+import { sectionScrollTarget } from './lib/section-scroll';
 
 const preferenceKey = 'haewol-motion-paused';
 const reducedQuery = '(prefers-reduced-motion: reduce)';
-const MotionContext = createContext({ enabled: false, reduced: false, toggle: () => {} });
+const MotionContext = createContext({ enabled: false });
+
+export function useMotionEnabled() {
+  return useContext(MotionContext).enabled;
+}
 
 export function MotionProvider({ children }: { children: ReactNode }) {
   const [reduced, setReduced] = useState(() => window.matchMedia(reducedQuery).matches);
-  const [paused, setPaused] = useState(() => {
+  const [paused] = useState(() => {
     try { return localStorage.getItem(preferenceKey) === 'true'; } catch { return false; }
   });
   const enabled = !reduced && !paused;
@@ -25,22 +29,65 @@ export function MotionProvider({ children }: { children: ReactNode }) {
     document.documentElement.dataset.motion = enabled ? 'on' : 'off';
   }, [enabled]);
 
-  function toggle() {
-    const next = !paused;
-    setPaused(next);
-    try { localStorage.setItem(preferenceKey, String(next)); } catch { /* The control also works without storage. */ }
-  }
-
-  return <MotionContext.Provider value={{ enabled, reduced, toggle }}>{children}</MotionContext.Provider>;
+  return <MotionContext.Provider value={{ enabled }}>{children}</MotionContext.Provider>;
 }
 
-export function MotionToggle() {
-  const { enabled, reduced, toggle } = useContext(MotionContext);
-  return <button className="motion-toggle" onClick={toggle} disabled={reduced}
-    title={reduced ? '기기의 움직임 줄이기 설정을 따르고 있어요.' : undefined}>
-    {enabled ? <Pause size={13} aria-hidden="true"/> : <Play size={13} aria-hidden="true"/>}
-    {reduced ? '움직임 줄이기 적용 중' : enabled ? '움직임 멈추기' : '움직임 켜기'}
-  </button>;
+/** Native snapping for touch/keyboard; a wheel gesture advances one complete panel. */
+export function useSectionScroll() {
+  const { enabled } = useContext(MotionContext);
+
+  useLayoutEffect(() => {
+    document.documentElement.classList.add('section-scroll');
+    return () => document.documentElement.classList.remove('section-scroll');
+  }, []);
+
+  useEffect(() => {
+    let moving = false;
+    let gesture = false;
+    let quietTimer = 0;
+    let settleTimer = 0;
+
+    function finish() {
+      moving = false;
+      window.clearTimeout(settleTimer);
+    }
+
+    function onWheel(event: WheelEvent) {
+      if (event.defaultPrevented || !event.cancelable || event.ctrlKey || event.metaKey || event.shiftKey || !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+      if (document.querySelector('dialog[open], .mobile-nav-panel.is-open')) return;
+      if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+
+      window.clearTimeout(quietTimer);
+      quietTimer = window.setTimeout(() => { gesture = false; }, 180);
+      if (moving || gesture) { event.preventDefault(); return; }
+
+      const headerHeight = document.querySelector('.site-header')?.getBoundingClientRect().height ?? 0;
+      const viewportHeight = window.innerHeight - headerHeight;
+      const position = window.scrollY;
+      const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-scroll-panel], .site-footer')).map(panel => {
+        const bounds = panel.getBoundingClientRect();
+        return { top: Math.max(0, bounds.top + position - headerHeight), height: bounds.height };
+      });
+      const target = sectionScrollTarget(panels, position, event.deltaY > 0 ? 1 : -1, viewportHeight, Math.max(0, document.documentElement.scrollHeight - window.innerHeight));
+      if (target === null) return;
+
+      event.preventDefault();
+      gesture = true;
+      moving = enabled;
+      // scrollend releases the lock; the timer covers browsers without that event.
+      settleTimer = window.setTimeout(finish, 900);
+      window.scrollTo({ top: target, behavior: enabled ? 'smooth' : 'instant' });
+    }
+
+    window.addEventListener('wheel', onWheel, { passive: false });
+    document.addEventListener('scrollend', finish);
+    return () => {
+      window.removeEventListener('wheel', onWheel);
+      document.removeEventListener('scrollend', finish);
+      window.clearTimeout(quietTimer);
+      window.clearTimeout(settleTimer);
+    };
+  }, [enabled]);
 }
 
 /** Visible by default: unavailable APIs, interrupted motion and keyboard focus never hide content. */
@@ -111,29 +158,4 @@ export function usePageMotion(root: RefObject<HTMLElement | null>) {
       playing.forEach(animation => animation.cancel());
     };
   }, [enabled, pathname, root]);
-}
-
-const motes = [
-  { x: '36%', y: '25%', phase: '-2s' }, { x: '64%', y: '13%', phase: '-8s' },
-  { x: '81%', y: '43%', phase: '-4s' }, { x: '52%', y: '56%', phase: '-10s' },
-  { x: '28%', y: '66%', phase: '-6s' }, { x: '73%', y: '77%', phase: '-12s' },
-];
-
-export function HeroArtwork() {
-  const art = useRef<HTMLDivElement>(null);
-  const { enabled } = useContext(MotionContext);
-  const [visible, setVisible] = useState(true);
-  const [hidden, setHidden] = useState(document.hidden);
-  useEffect(() => {
-    const update = () => setHidden(document.hidden);
-    document.addEventListener('visibilitychange', update);
-    const observer = 'IntersectionObserver' in window ? new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting)) : null;
-    if (art.current) observer?.observe(art.current);
-    return () => { observer?.disconnect(); document.removeEventListener('visibilitychange', update); };
-  }, []);
-  return <div ref={art} className="hero-art" aria-hidden="true" data-ambient-paused={!enabled || !visible || hidden}>
-    <img src="/images/haewol-jellyfish.jpg" alt="" fetchPriority="high"/>
-    <div className="hero-motes">{motes.map((mote, index) => <i key={index} style={{ '--x': mote.x, '--y': mote.y, '--phase': mote.phase } as CSSProperties}/>)}</div>
-    <div className="hero-art-shade"/>
-  </div>;
 }

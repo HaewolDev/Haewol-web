@@ -1,15 +1,17 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
-import { ExternalLink, Heart, Waves, Github, Mail } from 'lucide-react';
+import { Heart, Waves } from 'lucide-react';
 import { Brand } from './components';
 import { Home, Projects, ProjectDetail, About, Members, MemberDetail, Join, JoinDetail, Support, NotFound } from './pages';
 import { useContent } from './lib/store';
-import { MotionToggle, usePageMotion } from './motion';
+import { usePageMotion } from './motion';
+import { Library, LibraryDetail } from './library';
 const Admin = lazy(() => import('./admin'));
 
 const links = [
   { to: '/projects', label: '프로젝트' }, { to: '/about', label: '해월 소개' },
-  { to: '/members', label: '함께하는 사람들' }, { to: '/join', label: '모집 안내' },
+  { to: '/library', label: '자료실' },
+  { to: '/members', label: '팀원' }, { to: '/join', label: '모집 안내' },
 ];
 
 function Header() {
@@ -28,9 +30,7 @@ function Header() {
 }
 
 function Footer() {
-  const { content } = useContent();
-  const { site } = content;
-  return <footer className="site-footer"><div className="footer-top"><div><Brand footer/><p>게임으로 이어지는 우리만의 세계.</p></div><div className="footer-navigation"><div><h2>해월 둘러보기</h2><Link to="/projects">프로젝트</Link><Link to="/about">팀 소개</Link><Link to="/members">팀원 프로필</Link></div><div><h2>함께하기</h2><Link to="/join/haewol">해월 지원하기</Link><Link to="/join/igt">해월 IGT 지원하기</Link><Link to="/support">후원하기</Link></div><div><h2>연결하기</h2>{site.discordUrl && <a href={site.discordUrl} target="_blank" rel="noreferrer">Discord <ExternalLink size={12}/></a>}{site.githubUrl && <a href={site.githubUrl} target="_blank" rel="noreferrer"><Github size={13}/>GitHub</a>}{site.contactEmail && <a href={`mailto:${site.contactEmail}`}><Mail size={13}/>이메일</a>}{!site.discordUrl && !site.githubUrl && !site.contactEmail && <span className="footer-muted">공식 채널 준비 중</span>}<Link to="/admin">관리자</Link></div></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} HAEWOL. All rights reserved.</span><div className="footer-controls"><MotionToggle/><span>Made of little lights.<Waves size={16}/></span></div></div></footer>;
+  return <footer className="site-footer"><div className="footer-top"><div><Brand footer/><p>게임으로 이어지는 우리만의 세계.</p></div><div className="footer-navigation"><div><h2>해월 둘러보기</h2><Link to="/projects">프로젝트</Link><Link to="/library">자료실</Link><Link to="/about">팀 소개</Link><Link to="/members">팀원 프로필</Link></div><div><h2>함께하기</h2><Link to="/join/haewol">해월 지원하기</Link><Link to="/join/igt">해월 IGT 지원하기</Link><Link to="/support">후원하기</Link></div></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} HAEWOL. All rights reserved.</span><div className="footer-controls"><span>Made of little lights.<Waves size={16}/></span></div></div></footer>;
 }
 
 function RouteEffects() {
@@ -40,7 +40,7 @@ function RouteEffects() {
     window.scrollTo({ top: 0, behavior: 'instant' });
     if (!first.current) document.getElementById('main-content')?.focus({ preventScroll: true });
     first.current = false;
-    const titles: Record<string, string> = { '/': '상상의 바다에, 우리만의 빛을', '/projects': '프로젝트', '/about': '해월 소개', '/members': '함께하는 사람들', '/join': '모집 안내', '/join/haewol': '해월 지원하기', '/join/igt': '해월 IGT 지원하기', '/support': '후원하기', '/admin': '관리자' };
+    const titles: Record<string, string> = { '/': '상상의 바다에, 우리만의 빛을', '/projects': '프로젝트', '/library': '자료실', '/about': '해월 소개', '/members': '팀원', '/join': '모집 안내', '/join/haewol': '해월 지원하기', '/join/igt': '해월 IGT 지원하기', '/support': '후원하기', '/admin': '관리자' };
     document.title = `${titles[pathname] || '우리의 이야기'} | 해월 HAEWOL`;
   }, [pathname]);
   return null;
@@ -55,6 +55,7 @@ export default function App() {
     <Suspense fallback={<div className="loading-page" role="status">페이지를 불러오고 있어요…</div>}><Routes>
       <Route path="/" element={<Home/>}/><Route path="/projects" element={<Projects/>}/><Route path="/projects/:id" element={<ProjectDetail/>}/>
       <Route path="/about" element={<About/>}/><Route path="/members" element={<Members/>}/><Route path="/members/:id" element={<MemberDetail/>}/>
+      <Route path="/library" element={<Library/>}/><Route path="/library/:id" element={<LibraryDetail/>}/>
       <Route path="/join" element={<Join/>}/><Route path="/join/:type" element={<JoinDetail/>}/><Route path="/support" element={<Support/>}/>
       <Route path="/admin" element={<Admin/>}/><Route path="*" element={<NotFound/>}/>
     </Routes></Suspense>

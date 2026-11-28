@@ -1,0 +1,55 @@
+/* Invisible glyphs reserve the final line breaks, so typing never moves the layout. */
+.typewriter-letter { position: relative; }
+.typewriter-letter[data-visible="false"] { visibility: hidden; }
+.typewriter-letter[data-caret="true"]::after {
+  content: ''; position: absolute; left: 100%; top: .14em;
+  width: 2px; height: .88em; background: var(--color-mint); visibility: visible;
+  animation: typewriter-caret 700ms step-end infinite;
+}
+.typewriter-letter[data-caret="true"][data-caret-start="true"]::after { left: 0; }
+@keyframes typewriter-caret { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+.hero-art .jellyfish-fallback,
+.hero-art .jellyfish-background,
+.hero-art .jellyfish-layer {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: 50% 20%; opacity: 1; animation: none;
+}
+.jellyfish-scene { position: absolute; inset: 0; visibility: hidden; opacity: .91; }
+.hero-art[data-layers-ready="true"] .jellyfish-scene { visibility: visible; }
+.hero-art[data-layers-ready="true"] .jellyfish-fallback { visibility: hidden; }
+.jellyfish-swim {
+  position: absolute; inset: 0; transform-origin: 68% 28%;
+  animation: jellyfish-swim 10s ease-in-out infinite;
+}
+.hero-art .jellyfish-bell { transform-origin: 68% 28%; animation: jellyfish-breathe 6s ease-in-out infinite; }
+.hero-art .jellyfish-arms { transform-origin: 62% 27%; animation: jellyfish-arms 7.2s ease-in-out -1.8s infinite; }
+.hero-art .jellyfish-foreground { transform-origin: 57% 28%; animation: jellyfish-ribbons 9s ease-in-out -3s infinite; }
+.hero-art[data-ambient-paused="true"] .jellyfish-swim,
+.hero-art[data-ambient-paused="true"] .jellyfish-layer { animation-play-state: paused; }
+
+/* A shared float holds the joints together; delayed rotations give the ribbons drag. */
+@keyframes jellyfish-swim {
+  0%, 100% { transform: translate(0, 5px) rotate(-.8deg) scale(1.02); }
+  50% { transform: translate(-7px, -12px) rotate(1deg) scale(1.02); }
+}
+@keyframes jellyfish-breathe {
+  0%, 100% { transform: scale(1.015, .99); }
+  50% { transform: scale(.985, 1.025); }
+}
+@keyframes jellyfish-arms {
+  0%, 100% { transform: rotate(-2deg) skewX(-1.2deg) scaleY(1.015); }
+  50% { transform: rotate(2deg) skewX(1.3deg) scaleY(.985); }
+}
+@keyframes jellyfish-ribbons {
+  0%, 100% { transform: rotate(1.8deg) skewX(1.5deg); }
+  50% { transform: rotate(-2.1deg) skewX(-1.8deg); }
+}
+
+html[data-motion="off"] .typewriter-letter { visibility: visible; }
+html[data-motion="off"] .typewriter-letter::after { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .typewriter-letter { visibility: visible; }
+  .typewriter-letter::after { display: none; }
+  .jellyfish-swim, .hero-art .jellyfish-layer { animation: none; transform: none; }
+}

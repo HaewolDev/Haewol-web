@@ -9,10 +9,10 @@ web
 React, TypeScript, Vite. Supabase Auth and Postgres for shared content once configured. Local-first development; Vercel deployment explicitly excluded from this task.
 
 ## Users
-Korean-speaking players discovering the team's games, prospective members, indie game teams, and the team's content administrators.
+Korean-speaking players discovering the team's games, prospective members of 해월 and 해월 IGT, and the team's content administrators.
 
 ## Product Purpose
-Official website for 게임개발팀 해월. Slug: haewol. Introduce projects, team and individual members; distinguish 해월 지원하기 from 해월 IGT 지원하기. IGT means 인디게임팀.
+Official website for 게임개발팀 해월. Slug: haewol. Introduce projects, team and individual members; distinguish 해월 지원하기 from 해월 IGT 지원하기. IGT means 인디게임팀. Both recruitment paths accept individual applicants joining as team members; IGT is not a team-level application.
 
 ## Capabilities and Constraints
 Project listing/detail; team introduction; members/profile; two recruitment paths; a non-transactional support page; an authenticated content editor. No donation account or purchased domain exists yet. Live admin credentials and service configuration have not been provided. Local editor must be explicitly labeled as a browser-only preview and must not substitute for real authentication.

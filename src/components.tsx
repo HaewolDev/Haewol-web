@@ -1,6 +1,6 @@
 import { useId, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { Heart, Plus, Sparkles } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import type { Project, Member } from './lib/content';
 
 export function JellyfishMark({ className = '' }: { className?: string }) {
@@ -12,12 +12,12 @@ export function Brand({ footer = false }: { footer?: boolean }) {
   return <Link to="/" className={`brand ${footer ? 'brand-footer' : ''}`} aria-label="해월 홈"><JellyfishMark/><span>해월<span className="brand-en">HAEWOL</span></span></Link>;
 }
 
-export function PageHeading({ title, description, children }: { title: string; description: string; children?: ReactNode }) {
-  return <div className="page-heading" data-reveal><h1>{title}</h1><div className="heading-bottom"><p>{description}</p>{children}</div></div>;
+export function PageHeading({ title, description, children }: { title: string; description?: string; children?: ReactNode }) {
+  return <div className="page-heading" data-reveal><h1>{title}</h1>{(description || children) && <div className="heading-bottom">{description && <p>{description}</p>}{children}</div>}</div>;
 }
 
-export function EmptyState({ title, description }: { title: string; description: string }) {
-  return <div className="empty-state" data-reveal="fade"><JellyfishMark/><h2>{title}</h2><p>{description}</p></div>;
+export function EmptyState({ title, description }: { title: string; description?: string }) {
+  return <div className="empty-state" data-reveal="fade"><JellyfishMark/><h2>{title}</h2>{description && <p>{description}</p>}</div>;
 }
 
 export function AssetImage({ src, alt, className = '' }: { src: string; alt: string; className?: string }) {
@@ -45,21 +45,4 @@ export function ProjectCard({ project, index = 0 }: { project: Project; index?: 
 
 export function MemberAvatar({ member, large = false }: { member: Member; large?: boolean }) {
   return <div className={`member-avatar avatar-${member.theme} ${large ? 'avatar-large' : ''}`}>{member.image ? <AssetImage key={member.image} src={member.image} alt={member.name}/> : <><div className="avatar-halo"/><JellyfishMark/><span className="avatar-star star-one"/><span className="avatar-star star-two"/></>}</div>;
-}
-
-export function JoinBanner() {
-  return <section className="join-banner"><div><h2>다음 이야기는,<br/>당신과 함께.</h2><p>당신의 상상이 해월의 새로운 물결이 됩니다.</p></div><Link to="/join" className="button button-light">해월과 함께하기 <Sparkles size={17}/></Link><div className="banner-orbits" aria-hidden="true"/></section>;
-}
-
-export function FaqItem({ question, answer }: { question: string; answer: string }) {
-  const [open, setOpen] = useState(false);
-  const id = useId();
-  return <div className={`faq-item ${open ? 'is-open' : ''}`}>
-    <h3><button id={`${id}-trigger`} className="faq-trigger" aria-expanded={open} aria-controls={`${id}-answer`} onClick={() => setOpen(!open)}>{question}<Plus size={19} aria-hidden="true"/></button></h3>
-    <div id={`${id}-answer`} className="faq-answer" role="region" aria-labelledby={`${id}-trigger`} aria-hidden={!open} inert={!open}><div><p>{answer}</p></div></div>
-  </div>;
-}
-
-export function SupportHint() {
-  return <Link className="support-hint" to="/support"><Heart size={17}/><span>작은 응원이, 다음 세계를 만듭니다.</span><span>해월 후원하기</span></Link>;
 }

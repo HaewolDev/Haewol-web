@@ -5,15 +5,7 @@
   --motion-expand: 300ms;
 }
 
-.motion-toggle {
-  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-  min-height: 44px; padding: 6px 10px; flex-shrink: 0;
-  border: 1px solid #c7b5f626; border-radius: var(--radius-control);
-  background: #10101d66; color: var(--color-primary); font-size: .6875rem;
-}
-.motion-toggle:hover:not(:disabled) { border-color: #c7b5f669; color: var(--color-text); }
-.motion-toggle:disabled { cursor: default; color: var(--color-muted); }
-.hero-tools, .footer-controls { display: flex; align-items: center; gap: 24px; }
+.footer-controls { display: flex; align-items: center; gap: 24px; }
 .footer-controls { flex-wrap: wrap; }
 
 /* Six low-contrast specks, restricted to the original artwork. No pointer tracking or scroll loop. */
@@ -64,12 +56,6 @@
 .menu-toggle[aria-expanded="true"] .menu-glyph i:nth-child(2) { opacity: 0; }
 .menu-toggle[aria-expanded="true"] .menu-glyph i:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
-.faq-answer { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows var(--motion-expand) var(--ease-out), opacity var(--motion-feedback); }
-.faq-answer > div { overflow: hidden; min-height: 0; }
-.faq-item.is-open .faq-answer { grid-template-rows: 1fr; opacity: 1; }
-.faq-trigger svg { transition: transform var(--motion-feedback) ease; }
-.faq-item.is-open .faq-trigger svg { transform: rotate(45deg); }
-.faq-trigger:hover { color: var(--color-primary); }
 
 .confirm-dialog[open] { animation: dialog-enter 250ms var(--ease-out); }
 .confirm-dialog[open]::backdrop { animation: backdrop-enter 200ms ease; }
@@ -80,17 +66,15 @@
 
 @media (max-width: 640px) {
   .mobile-nav-panel {
-    position: absolute; left: 0; right: 0; top: 74px;
+    position: absolute; left: 0; right: 0; top: var(--header-height);
     display: grid; grid-template-rows: 0fr;
     transition: grid-template-rows var(--motion-expand) var(--ease-out);
   }
   .mobile-nav-panel.is-open { grid-template-rows: 1fr; }
   .mobile-nav-clip { overflow: hidden; min-height: 0; }
-  .mobile-nav { opacity: 0; transform: translateY(-8px); transition: opacity var(--motion-feedback), transform var(--motion-expand) var(--ease-out); }
+  .mobile-nav { max-height: calc(100dvh - var(--header-height)); overflow-y: auto; opacity: 0; transform: translateY(-8px); transition: opacity var(--motion-feedback), transform var(--motion-expand) var(--ease-out); }
   .mobile-nav-panel.is-open .mobile-nav { opacity: 1; transform: translateY(0); }
-  .hero-tools { flex-direction: column; align-items: flex-end; gap: 4px; }
   .hero-bottom { gap: 12px; }
-  .hero-tools .motion-toggle { font-size: .625rem; padding-inline: 8px; }
   .footer-controls { gap: 12px; }
 }
 
