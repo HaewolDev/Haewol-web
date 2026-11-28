@@ -40,8 +40,8 @@ function RouteEffects() {
     window.scrollTo({ top: 0, behavior: 'instant' });
     if (!first.current) document.getElementById('main-content')?.focus({ preventScroll: true });
     first.current = false;
-    const titles: Record<string, string> = { '/': '상상의 바다에, 우리만의 빛을', '/projects': '프로젝트', '/library': '자료실', '/about': '해월 소개', '/members': '팀원', '/join': '모집 안내', '/join/haewol': '해월 지원하기', '/join/igt': '해월 IGT 지원하기', '/support': '후원하기', '/admin': '관리자' };
-    document.title = `${titles[pathname] || '우리의 이야기'} | 해월 HAEWOL`;
+    const titles: Record<string, string> = { '/projects': '프로젝트', '/library': '자료실', '/about': '해월 소개', '/members': '팀원', '/join': '모집 안내', '/join/haewol': '해월 지원하기', '/join/igt': '해월 IGT 지원하기', '/support': '후원하기', '/admin': '관리자' };
+    document.title = pathname === '/' ? '해월 HAEWOL' : `${titles[pathname] || '우리의 이야기'} | 해월 HAEWOL`;
   }, [pathname]);
   return null;
 }
