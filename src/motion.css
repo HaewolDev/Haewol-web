@@ -85,11 +85,12 @@ html[data-motion="off"] .button:hover, html[data-motion="off"] .button:active,
 html[data-motion="off"] .icon-button:active, html[data-motion="off"] .filter-button:active,
 html[data-motion="off"] .project-card:hover .project-art,
 html[data-motion="off"] .button:hover svg, html[data-motion="off"] .text-link:hover svg, html[data-motion="off"] .join-option:hover .join-option-icon { transform: none; }
-html[data-motion="off"] .member-card:hover .member-avatar > svg { transform: rotate(-13deg); }
+html[data-motion="off"] .member-card .member-avatar,
+html[data-motion="off"] .member-card .member-card-plus { transform: none; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .button:hover, .button:active, .icon-button:active, .filter-button:active,
   .project-card:hover .project-art, .button:hover svg, .text-link:hover svg, .join-option:hover .join-option-icon { transform: none; }
-  .member-card:hover .member-avatar > svg { transform: rotate(-13deg); }
+  .member-card .member-avatar, .member-card-plus { transform: none !important; }
 }

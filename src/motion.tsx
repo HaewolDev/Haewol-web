@@ -99,6 +99,7 @@ export function usePageMotion(root: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const container = root.current;
     if (!container || !enabled || !('IntersectionObserver' in window) || !Element.prototype.animate) return;
+    const durationScale = /^\/(about|members|join)(\/|$)/i.test(pathname) ? 2 : 1;
     const playing = new Map<Element, Animation>();
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
@@ -113,7 +114,7 @@ export function usePageMotion(root: RefObject<HTMLElement | null>) {
         const animation = element.animate([
           { opacity: 0, transform: fadeOnly ? 'none' : 'translateY(20px)' },
           { opacity: getComputedStyle(element).opacity, transform: 'none' },
-        ], { duration: delay ? 300 : 400, delay, easing: 'cubic-bezier(.16, 1, .3, 1)', fill: 'backwards' });
+        ], { duration: (delay ? 300 : 400) * durationScale, delay, easing: 'cubic-bezier(.16, 1, .3, 1)', fill: 'backwards' });
         playing.set(element, animation);
         animation.onfinish = () => playing.delete(element);
       }

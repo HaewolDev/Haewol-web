@@ -6,6 +6,23 @@ describe('public content boundaries', () => {
     expect(validateContent(defaultContent).version).toBe(1);
     expect(validateContent({ ...defaultContent, projects: [], members: [] }).projects).toEqual([]);
   });
+  it('keeps local introduction copy when loading server content or importing a backup', () => {
+    const incoming = structuredClone(defaultContent);
+    const fields = ['heroTitle', 'heroDescription', 'teamTitle', 'teamIntro', 'manifesto'] as const;
+    for (const field of fields) incoming.site[field] = '이전 소개 문구';
+    incoming.site.history = '2026.11 새로운 연혁';
+    incoming.site.supportMessage = '새 후원 안내';
+    incoming.projects[0].name = '새 프로젝트 이름';
+    incoming.members[0].bio = '새 팀원 소개';
+
+    const loaded = validateContent(incoming);
+    for (const field of fields) expect(loaded.site[field]).toBe(defaultContent.site[field]);
+    expect(loaded.site.history).toBe(incoming.site.history);
+    expect(loaded.site.supportMessage).toBe(incoming.site.supportMessage);
+    expect(loaded.projects[0].name).toBe(incoming.projects[0].name);
+    expect(loaded.members[0].bio).toBe(incoming.members[0].bio);
+    expect(incoming.site.heroTitle).toBe('이전 소개 문구');
+  });
   it('loads existing saved content without history and preserves it when added', () => {
     const { history: _history, ...legacySite } = defaultContent.site;
     const legacy = { ...defaultContent, site: legacySite };

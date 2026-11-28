@@ -14,6 +14,7 @@ Motion Ref([joepUI/motion-ref-skill](https://github.com/joepUI/motion-ref-skill)
 | --- | --- | --- |
 | 기본 등장 | 400ms, 20px, 기존 `cubic-bezier(.16, 1, .3, 1)` | `src/motion.tsx`, Motion Ref 13.2 |
 | 순차 등장 | 항목당 60ms 간격, 300ms 재생, 지연 최대 300ms | `data-reveal-delay`, Motion Ref 13.5; 전체 최대 600ms |
+| 소개·팀원·모집 등장 | 기본 800ms, 순차 600ms, 기존 지연 유지 | `/about`, `/members`, `/join` 및 하위 상세 페이지; 지연 포함 최대 900ms |
 | 버튼 누름 | 100ms, 0.97배 | `src/motion.css`, Motion Ref 2.1 |
 | 일반 피드백 | 200ms | `--motion-feedback` |
 | FAQ / 모바일 메뉴 | 300ms, grid 0fr ↔ 1fr | `--motion-expand`, Motion Ref 13.8 |

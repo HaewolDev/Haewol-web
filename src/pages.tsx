@@ -57,7 +57,7 @@ export function About() {
 
 export function Members() {
   const { content } = useContent();
-  return <div className="page-container"><PageHeading title="팀원"/>{content.members.length ? <div className="member-grid">{content.members.map((member, index) => <Link to={`/members/${member.id}`} key={member.id} className="member-card" data-reveal data-reveal-delay={Math.min(index, 5) * 60}><MemberAvatar member={member}/><div className="member-card-copy"><span className="member-role">{member.role}</span><h2>{member.name}</h2><p>{member.tagline}</p><span className="button button-outline button-small member-more">더보기</span></div></Link>)}</div> : <EmptyState title="우리의 동료들을 곧 소개할게요." />}</div>;
+  return <div className="page-container"><PageHeading title="팀원"/>{content.members.length ? <div className="member-grid">{content.members.map((member, index) => <Link to={`/members/${member.id}`} key={member.id} className="member-card" data-reveal data-reveal-delay={Math.min(index, 5) * 60}><div className="member-card-art"><MemberAvatar member={member}/><span className="member-card-plus" aria-hidden="true"><Plus size={16}/></span></div><div className="member-card-copy"><span className="member-role">{member.role}</span><h2>{member.name}</h2><p>{member.tagline}</p></div></Link>)}</div> : <EmptyState title="우리의 동료들을 곧 소개할게요." />}</div>;
 }
 
 export function MemberDetail() {

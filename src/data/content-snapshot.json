@@ -1,0 +1,209 @@
+{
+  "site": {
+    "history": "2026년 12월 28일 홈페이지 오픈\n2026년 5월 20일 해월 설립",
+    "githubUrl": "https://github.com/HaewolDev",
+    "heroTitle": "인디게임개발동아리\n해월",
+    "manifesto": "해파랑이 꿈꾸는 세계는 간지가 납니다.\n해파랑이 꿈꾸는 그림은 간지가 납니다.\n해파랑이 꿈꾸는 소설은 간지가 납니다.\n해파랑 만세 만세 만만세.",
+    "teamIntro": "우리는 사장의 소설을 현실성이 나도록 퇴고합니다. 우리는 사장의 그림을 못생기지 않게 리터칭합니다. 우리는 사장의 코드를 에러가 안 나게 리팩토링합니다. 모든 상상의 근원은 사장이고 모든 버그의 근원은 사장입니다. 해파랑 만세.",
+    "teamTitle": "해파랑은 소설을 썼습니다.\n궁금하지요? 궁금하지요?",
+    "discordUrl": "",
+    "contactEmail": "haewol.dev@gmail.com",
+    "supportMessage": "좋아하는 것을 만드는 일이 계속될 수 있도록. 해월의 다음 이야기를 응원해 주세요. 후원 방법이 준비되면 이곳에서 가장 먼저 안내하겠습니다.",
+    "heroDescription": "해파랑의 아이디어를 게임으로 만듭니다.\n해파랑은 우리 사장입니다."
+  },
+  "archive": [],
+  "members": [
+    {
+      "id": "redpuzzle",
+      "bio": "사장은 자기소개 같은 거 필요 없습니다.",
+      "demo": true,
+      "link": "",
+      "name": "해파랑",
+      "role": "기획, 스토리",
+      "image": "https://kzumjixtiiwffvmxgvsw.supabase.co/storage/v1/object/public/profile-photos/061ed894-396a-4c1a-bec3-9b41e20c7de5.png",
+      "theme": "lilac",
+      "skills": "동방프로젝트",
+      "tagline": "사장입니다."
+    },
+    {
+      "id": "beikanpi",
+      "bio": "이분이 실세가 아닐까",
+      "demo": true,
+      "link": "",
+      "name": "너티세리",
+      "role": "기획, 프로그래밍",
+      "image": "https://kzumjixtiiwffvmxgvsw.supabase.co/storage/v1/object/public/profile-photos/ae5a2849-72fd-4b6d-ad52-3f325b0c8229.png",
+      "theme": "mint",
+      "skills": "명일방주",
+      "tagline": "늙었습니다."
+    },
+    {
+      "id": "pinata0net",
+      "bio": "웹사이트 만들었습니다.",
+      "demo": true,
+      "link": "https://github.com/pinata0",
+      "name": "피나타",
+      "role": "프로그래밍",
+      "image": "https://kzumjixtiiwffvmxgvsw.supabase.co/storage/v1/object/public/profile-photos/72712690-dfc7-4c00-bbbd-d7ece74c54ba.png",
+      "theme": "rose",
+      "skills": "트릭컬",
+      "tagline": "아라하시 타비 사랑해"
+    },
+    {
+      "id": "dd",
+      "bio": "디코에서 말 좀 해주세요.",
+      "demo": true,
+      "link": "",
+      "name": "DD",
+      "role": "스토리",
+      "image": "https://kzumjixtiiwffvmxgvsw.supabase.co/storage/v1/object/public/profile-photos/cafa3a8f-bb8f-4578-86b1-4024af3c2a7c.png",
+      "theme": "blue",
+      "skills": "인천",
+      "tagline": "조용합니다."
+    },
+    {
+      "id": "kopakar",
+      "bio": "졸업 언제하죠?",
+      "demo": true,
+      "link": "",
+      "name": "현",
+      "role": "그림",
+      "image": "https://kzumjixtiiwffvmxgvsw.supabase.co/storage/v1/object/public/profile-photos/804e92cc-c385-4984-a968-77c70771bbfc.png",
+      "theme": "lilac",
+      "skills": "동방프로젝트",
+      "tagline": "우리 희망입니다."
+    },
+    {
+      "id": "illuwait",
+      "bio": "울면 산타할아버지가 선물 안 줄거에요",
+      "demo": true,
+      "link": "",
+      "name": "일루",
+      "role": "기획",
+      "image": "https://kzumjixtiiwffvmxgvsw.supabase.co/storage/v1/object/public/profile-photos/0e614632-9fd8-4b09-8f42-424b2771c69e.png",
+      "theme": "mint",
+      "skills": "???",
+      "tagline": "주인공 담당"
+    },
+    {
+      "id": "midnight",
+      "bio": "그림 잘 그리고 싶어 몸부림 치고 있는 심해에서 건져올린 블롭피쉬 한마리",
+      "demo": true,
+      "link": "",
+      "name": "새벽하늘",
+      "role": "그림",
+      "image": "https://kzumjixtiiwffvmxgvsw.supabase.co/storage/v1/object/public/profile-photos/b2711b96-8005-4f7c-98c0-ad55ce3cba64.png",
+      "theme": "rose",
+      "skills": "???",
+      "tagline": "블롭피쉬 담당"
+    },
+    {
+      "id": "meongmeong",
+      "bio": "편집을 할 수가 있습니다",
+      "demo": true,
+      "link": "",
+      "name": "동최",
+      "role": "유튜브 관리자",
+      "image": "https://kzumjixtiiwffvmxgvsw.supabase.co/storage/v1/object/public/profile-photos/a2c1f880-20af-4a03-8bea-5aeac9967562.png",
+      "theme": "blue",
+      "skills": "???",
+      "tagline": "학원이 안 끝납니다."
+    },
+    {
+      "id": "yeon",
+      "bio": "일러레로 타락한 개발자 꿈나무",
+      "demo": true,
+      "link": "",
+      "name": "검엽",
+      "role": "그림",
+      "image": "https://kzumjixtiiwffvmxgvsw.supabase.co/storage/v1/object/public/profile-photos/6b5338e6-df2d-4897-b673-87f12e91f556.png",
+      "theme": "lilac",
+      "skills": "???",
+      "tagline": "타락 담당"
+    },
+    {
+      "id": "myeongzi",
+      "bio": "집에 틀어 박혀서 작곡만 1972번을 하는 리 게이",
+      "demo": true,
+      "link": "",
+      "name": "명지",
+      "role": "음악",
+      "image": "https://kzumjixtiiwffvmxgvsw.supabase.co/storage/v1/object/public/profile-photos/c6feebb3-13ef-4580-a0e6-01657da310ec.png",
+      "theme": "mint",
+      "skills": "???",
+      "tagline": "1972번 담당"
+    },
+    {
+      "id": "10980",
+      "bio": "???",
+      "demo": true,
+      "link": "",
+      "name": "시루",
+      "role": "그림",
+      "image": "https://kzumjixtiiwffvmxgvsw.supabase.co/storage/v1/object/public/profile-photos/7593c5ef-c034-45d1-9ad6-eacda0679b8c.png",
+      "theme": "rose",
+      "skills": "???",
+      "tagline": "???"
+    }
+  ],
+  "version": 1,
+  "projects": [
+    {
+      "id": "echoes-of-the-tide",
+      "demo": true,
+      "link": "",
+      "name": "잔향의 바다",
+      "genre": "탐험 · 어드벤처",
+      "image": "",
+      "theme": "tide",
+      "status": "개발 중",
+      "featured": true,
+      "subtitle": "ECHOES OF THE TIDE",
+      "description": "빛을 잃은 바다를 여행하며 잊힌 기억의 조각을 찾아가는 이야기. 작은 해파리의 시선으로, 고요한 심해가 품은 세계를 상상합니다.\n\n이 프로젝트는 웹사이트 구성을 보여 주기 위한 예시입니다. 실제 게임 소개와 이미지로 관리자 화면에서 교체해 주세요."
+    },
+    {
+      "id": "moonlit-delivery",
+      "demo": true,
+      "link": "",
+      "name": "달빛 우편소",
+      "genre": "스토리 · 퍼즐",
+      "image": "",
+      "theme": "orbit",
+      "status": "공개 예정",
+      "featured": true,
+      "subtitle": "MOONLIT DELIVERY",
+      "description": "밤하늘에 흩어진 마음을 이어 주는 작은 우편소. 별과 별 사이를 건너며 누구에게도 전하지 못한 이야기를 배달하는 게임 콘셉트입니다.\n\n실제 개발 프로젝트가 아닌 화면 구성용 예시입니다."
+    },
+    {
+      "id": "jelly-garden",
+      "demo": true,
+      "link": "",
+      "name": "해파리 정원",
+      "genre": "캐주얼 · 시뮬레이션",
+      "image": "",
+      "theme": "garden",
+      "status": "공개 예정",
+      "featured": true,
+      "subtitle": "JELLY GARDEN",
+      "description": "나만의 속도로 가꾸는 바닷속 작은 정원. 서로 다른 빛을 가진 해파리들이 머무는 공간을 상상합니다.\n\n실제 개발 프로젝트가 아닌 화면 구성용 예시입니다."
+    }
+  ],
+  "recruitment": {
+    "igt": {
+      "open": false,
+      "roles": "개인 · 팀원 지원\n자기소개와 관심 있는 분야\n본인의 작업물 또는 포트폴리오\n함께 만들고 싶은 게임 이야기",
+      "title": "해월 IGT의 팀원이 되어 주세요.",
+      "formUrl": "",
+      "description": "IGT는 인디게임팀을 뜻합니다. 해월 IGT에서 함께 게임을 만들어 갈 팀원을 모집합니다. 관심 있는 분야와 만들고 싶은 게임 이야기를 들려주세요.",
+      "expectations": "본인을 소개하고 참여하고 싶은 분야를 알려주세요.\n직접 만든 작업물이나 참여한 프로젝트가 있다면 소개해 주세요.\n세부 모집 분야와 활동 안내는 모집 공고에서 확인해 주세요."
+    },
+    "haewol": {
+      "open": false,
+      "roles": "게임 기획 · 스토리\n클라이언트 · 게임 프로그래밍\n2D / 3D 아트 · UI 디자인\n사운드 · 음악",
+      "title": "당신의 빛을 더해 주세요.",
+      "formUrl": "",
+      "description": "게임을 좋아하는 마음에서, 함께 만드는 즐거움으로. 해월의 일원이 되어 우리만의 세계를 만들어 갈 동료를 기다립니다.",
+      "expectations": "만들고 싶은 게임에 대한 이야기를 들려주세요.\n함께 작업하며 소통하는 과정을 소중히 여겨요.\n작은 결과물이라도 당신의 시선이 담겨 있다면 좋아요."
+    }
+  }
+}

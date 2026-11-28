@@ -51,7 +51,7 @@ export default function App() {
   const main = useRef<HTMLElement>(null);
   usePageMotion(main);
   return <><a className="skip-link" href="#main-content">본문 바로가기</a><RouteEffects/><Header/><main ref={main} id="main-content" tabIndex={-1}>
-    {loadError && <div className="public-notice" role="alert">콘텐츠 연결이 원활하지 않아 기본 예시를 표시합니다. <button onClick={() => void reload()}>다시 불러오기</button></div>}
+    {loadError && <div className="public-notice" role="alert">최신 콘텐츠를 불러오지 못해 저장된 내용을 표시합니다. <button onClick={() => void reload()}>다시 불러오기</button></div>}
     <Suspense fallback={<div className="loading-page" role="status">페이지를 불러오고 있어요…</div>}><Routes>
       <Route path="/" element={<Home/>}/><Route path="/projects" element={<Projects/>}/><Route path="/projects/:id" element={<ProjectDetail/>}/>
       <Route path="/about" element={<About/>}/><Route path="/members" element={<Members/>}/><Route path="/members/:id" element={<MemberDetail/>}/>
