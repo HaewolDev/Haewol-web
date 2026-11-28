@@ -58,7 +58,7 @@ Supabase 환경 변수가 없는 개발 환경에서만 아래 체험을 사용�
 
 ## 실제 관리자 로그인 연결
 
-현재 `Haewol_Org`의 서울 리전 `haewol` 프로젝트에 테이블과 RLS를 적용하고, 로컬 환경 변수를 연결했습니다. 아래 절차는 새 환경을 구성할 때의 참고용입니다. 기존 프로젝트에서는 `schema.sql`을 다시 실행하지 마세요.
+현재 `Haewol_Org`의 서울 리전 `haewol` 프로젝트에 테이블과 RLS를 적용하고, 로컬 환경 변수를 연결했습니다. 최초 관리자 Auth 계정도 등록했습니다. 아래 절차는 새 환경을 구성할 때의 참고용입니다. 기존 프로젝트에서는 `schema.sql`을 다시 실행하지 마세요.
 
 1. Supabase 프로젝트를 생성합니다.
 2. SQL Editor에서 `supabase/schema.sql`을 **한 번** 실행합니다. 공개 콘텐츠 테이블, 관리자 목록, RLS 정책이 생성됩니다.
@@ -112,4 +112,6 @@ RLS는 방문자의 읽기만 허용하고, 등록된 관리자만 콘텐츠를 
 - 도메인을 구입한 후 사이트 메타데이터와 공유 이미지를 확정합니다.
 - Vercel 빌드와 SPA 경로 설정은 `vercel.json`에 준비되어 있습니다. 연결 절차와 관리자 기능의 배포 조건은 `docs/deployment.md`를 참고하세요.
 
-Supabase의 공개 콘텐츠 API와 이메일 로그인 서비스 응답을 확인했습니다. 방문자 읽기, 비관리자 쓰기 차단, 관리자 목록 보호, 자기 권한 승격 차단을 실제 데이터베이스에서 검증했고 보안·성능 검사도 통과했습니다. `supabase/verify-access.sql`로 접근 제어를 재검증할 수 있습니다. 관리자 Auth 계정 생성 및 등록 후 `supabase/verify-admin.sql`로 저장과 충돌 검사를 수행합니다. 실제 브라우저 로그인·저장 확인과 Vercel 배포 연결은 아직 남아 있습니다.
+Supabase의 공개 콘텐츠 API와 이메일 로그인 서비스 응답을 확인했습니다. 방문자 읽기, 비관리자 쓰기 차단, 관리자 목록 보호, 자기 권한 승격 차단을 실제 데이터베이스에서 검증했습니다. 등록된 관리자 권한으로 콘텐츠 저장 및 오래된 revision 거절도 확인했습니다. `supabase/verify-access.sql`과 `supabase/verify-admin.sql`로 재검증할 수 있으며 테스트 내용은 롤백됩니다. 실제 브라우저 로그인·저장 확인과 Vercel 배포 연결은 아직 남아 있습니다.
+
+테이블 관련 보안·성능 지적 사항은 없습니다. Auth의 유출 비밀번호 차단은 현재 Free 플랜에서 지원하지 않아 비활성 경고가 있습니다. 해당 기능은 [Supabase Pro 이상](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection)에서 제공됩니다.
