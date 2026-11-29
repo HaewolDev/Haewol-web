@@ -2,7 +2,6 @@ import React, { Component, type ReactNode } from 'react';
 import ReactDOM from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import '@fontsource-variable/noto-sans-kr';
-import '@fontsource-variable/manrope';
 import './styles.css';
 import './motion.css';
 import App from './App';

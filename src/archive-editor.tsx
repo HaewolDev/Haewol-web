@@ -4,6 +4,7 @@ import { archiveCategories, type ArchiveEntry } from './lib/content';
 import { createArchiveEntry } from './lib/archive';
 import { archiveMediaAccept, uploadArchiveMedia, type ArchiveMediaKind } from './lib/archive-media';
 import { ArchiveArticle, ArchiveImage } from './library';
+import { MarkdownEditor } from './markdown-editor';
 
 function MediaField({ kind, value, local, onChange, onBusyChange }: {
   kind: ArchiveMediaKind; value: string; local: boolean; onChange: (value: string) => void; onBusyChange: (busy: boolean) => void;
@@ -55,7 +56,8 @@ export function ArchiveEditor({ entries, local, onChange, onDelete, onBusyChange
         <label className="field"><span>제목</span><input value={entry.title} maxLength={180} required placeholder="작품이나 기록의 제목을 입력해 주세요" onChange={event => update('title', event.target.value)}/></label>
         <label className="field"><span>작성자</span><input value={entry.author} maxLength={80} required onChange={event => update('author', event.target.value)}/></label>
         <label className="field"><span>짧은 소개 <small>선택</small></span><textarea rows={2} value={entry.summary} maxLength={300} onChange={event => update('summary', event.target.value)}/><small>목록에서 보이는 소개입니다. 최대 300자.</small></label>
-        <label className="field"><span>{entry.category === '소설' ? '소설 본문' : entry.category === '개발일지' ? '개발일지 본문' : '작품 이야기'}{(entry.category === '그림' || entry.category === '음악') && <small>선택</small>}</span><textarea className="archive-body-input" value={entry.body} rows={14} maxLength={50000} required={entry.category === '소설' || entry.category === '개발일지'} onChange={event => update('body', event.target.value)} placeholder="이곳에 이야기를 적어 주세요. 빈 줄로 문단을 나눌 수 있어요."/><small>{entry.body.length.toLocaleString('ko')} / 50,000자 · 줄바꿈이 그대로 표시됩니다.</small></label>
+        {entry.category === '개발일지' ? <MarkdownEditor value={entry.body} local={local} onChange={value => update('body', value)} onBusyChange={onBusyChange}/> : <label className="field"><span>{entry.category === '소설' ? '소설 본문' : '작품 이야기'}{(entry.category === '그림' || entry.category === '음악') && <small>선택</small>}</span><textarea className="archive-body-input" value={entry.body} rows={14} maxLength={50000} required={entry.category === '소설'} onChange={event => update('body', event.target.value)} placeholder="이곳에 이야기를 적어 주세요. 빈 줄로 문단을 나눌 수 있어요."/><small>{entry.body.length.toLocaleString('ko')} / 50,000자 · 줄바꿈이 그대로 표시됩니다.</small></label>}
+        {entry.category === '개발일지' && <p className="editor-help">아래 이미지는 목록과 글 상단에 표시되는 표지입니다. 본문 중간 이미지는 에디터의 ‘이미지 삽입’을 사용해 주세요.</p>}
         <MediaField kind="image" value={entry.image} local={local} onChange={value => update('image', value)} onBusyChange={onBusyChange}/>
         {entry.image && <label className="field"><span>이미지 설명</span><input value={entry.imageAlt} required maxLength={300} onChange={event => update('imageAlt', event.target.value)} placeholder="이미지에 담긴 장면을 짧게 설명해 주세요"/><small>스크린리더로 작품을 접하는 독자에게 전달됩니다.</small></label>}
         {(entry.category === '음악' || entry.audio) && <MediaField kind="audio" value={entry.audio} local={local} onChange={value => update('audio', value)} onBusyChange={onBusyChange}/>}

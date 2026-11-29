@@ -1,0 +1,67 @@
+.markdown-body { max-width: 70ch; min-width: 0; margin-inline: auto; color: var(--color-text); font-size: 1.0625rem; line-height: 1.95; overflow-wrap: anywhere; }
+.markdown-body > :first-child { margin-top: 0; }
+.markdown-body > :last-child { margin-bottom: 0; }
+.markdown-body p, .markdown-body ul, .markdown-body ol, .markdown-body blockquote, .markdown-body pre, .markdown-body .markdown-table { margin: 0 0 1.5em; }
+.markdown-body :is(h2, h3, h4, h5, h6) { margin: 2em 0 .8em; line-height: 1.5; letter-spacing: -.02em; text-wrap: pretty; }
+.markdown-body h2 { font-size: 1.65em; }
+.markdown-body h3 { font-size: 1.35em; }
+.markdown-body :is(h4, h5, h6) { font-size: 1.1em; }
+.markdown-body ul, .markdown-body ol { padding-left: 1.6em; }
+.markdown-body li + li { margin-top: .35em; }
+.markdown-body li > :is(ul, ol, p) { margin-bottom: .5em; }
+.markdown-body li::marker { color: var(--color-primary); }
+.markdown-body .contains-task-list { list-style: none; padding-left: .25em; }
+.markdown-body .task-list-item input { margin-right: .65em; }
+.markdown-body blockquote { padding: 18px 24px; background: var(--color-surface); color: var(--color-muted); border-radius: var(--radius-control); }
+.markdown-body blockquote > :last-child { margin-bottom: 0; }
+.markdown-body a { color: var(--color-mint); text-decoration: underline; }
+.markdown-body a:hover { color: var(--color-primary-hover); }
+.markdown-body pre, .markdown-body code { font-family: var(--font-body); font-size: .9em; }
+.markdown-body :not(pre) > code { padding: .15em .35em; border-radius: 4px; color: var(--color-mint); background: var(--color-surface-raised); white-space: break-spaces; }
+.markdown-body pre { max-width: 100%; padding: 22px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-control); overflow-x: auto; line-height: 1.75; overflow-wrap: normal; }
+.markdown-body pre code { font-size: inherit; white-space: pre; }
+.markdown-body img { display: block; max-width: 100%; height: auto; margin: 1.5em auto; border-radius: var(--radius-control); }
+.markdown-image-error { display: block; padding: 24px; color: var(--color-muted); background: var(--color-surface); text-align: center; font-size: .875rem; }
+.markdown-table { max-width: 100%; overflow-x: auto; }
+.markdown-body table { width: 100%; border-collapse: collapse; font-size: .9375rem; }
+.markdown-body th, .markdown-body td { padding: 12px 16px; border: 1px solid var(--color-border); text-align: left; min-width: 100px; }
+.markdown-body th { background: var(--color-surface-raised); font-weight: 600; }
+.markdown-body hr { margin: 2.5em 0; border: 0; border-top: 1px solid var(--color-border); }
+.markdown-field { margin-bottom: 28px; min-width: 0; }
+.markdown-label { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 10px; }
+.markdown-label label { font-size: .875rem; font-weight: 500; }
+.markdown-label > span { color: var(--color-muted); font-size: .8125rem; }
+.markdown-editor { border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-bg); }
+.markdown-editor-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; border-bottom: 1px solid var(--color-border); }
+.markdown-modes { display: flex; gap: 4px; }
+.markdown-modes button { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; min-height: 44px; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--color-muted); font-size: .875rem; }
+.markdown-modes button[aria-pressed="true"] { color: var(--color-primary-hover); background: var(--color-surface-raised); }
+.markdown-mode-hint { color: var(--color-muted); font-size: .8125rem; }
+.markdown-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; padding: 8px 12px; border-bottom: 1px solid var(--color-border); }
+.markdown-tools button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 8px; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--color-muted); font-size: .875rem; }
+.markdown-tools .markdown-image-button { color: var(--color-mint); margin-left: auto; padding-inline: 12px; }
+.markdown-tools button:hover:not(:disabled), .markdown-modes button:hover:not(:disabled) { background: var(--color-surface-raised); color: var(--color-text); }
+.markdown-tools button:disabled, .markdown-modes button:disabled { opacity: .55; }
+.markdown-source { display: block; width: 100%; min-height: 390px; resize: vertical; padding: 24px; border: 0; border-radius: 0; background: transparent; color: var(--color-text); font-family: var(--font-body); font-size: 1rem; line-height: 1.9; tab-size: 2; }
+.markdown-source::placeholder { color: var(--color-muted); }
+.markdown-source:focus-visible { outline-offset: -3px; }
+.markdown-editor-preview { min-height: 390px; padding: 28px 24px; }
+.markdown-editor-preview .markdown-body { font-size: 1rem; }
+.markdown-placeholder { color: var(--color-muted); }
+.markdown-editor-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 12px 18px; border-top: 1px solid var(--color-border); color: var(--color-muted); font-size: .8125rem; font-variant-numeric: tabular-nums; }
+.markdown-image-panel { padding: 18px 24px 24px; background: var(--color-surface); border-bottom: 1px solid var(--color-border); }
+.markdown-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.markdown-panel-heading strong { font-weight: 600; }
+.markdown-image-panel > p { color: var(--color-muted); font-size: .875rem; margin: 4px 0 18px; }
+.markdown-image-panel > p:last-child { margin: 14px 0 0; }
+.markdown-image-panel .field { margin-bottom: 16px; }
+.markdown-field > :is(.form-error, .editor-help) { margin-top: 14px; }
+@media (max-width: 640px) {
+  .markdown-body { font-size: 1rem; }
+  .markdown-body blockquote, .markdown-body pre { padding: 16px; }
+  .markdown-mode-hint { display: none; }
+  .markdown-tools { padding: 8px; }
+  .markdown-source, .markdown-editor-preview { padding: 18px 16px; }
+  .markdown-image-panel { padding: 14px 16px 20px; }
+  .markdown-editor-footer { padding-inline: 16px; }
+}

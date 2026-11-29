@@ -6,6 +6,7 @@ import { archiveCategory, findArchiveEntries } from './lib/archive';
 import { useContent } from './lib/store';
 import { EmptyState } from './components';
 import { NotFound } from './pages';
+import { MarkdownViewer } from './markdown-viewer';
 import './library.css';
 
 const categoryIcons = { '소설': BookOpen, '그림': ImageIcon, '음악': Music2, '개발일지': Code2 };
@@ -28,7 +29,7 @@ export function ArchiveArticle({ entry, preview = false }: { entry: ArchiveEntry
     <header className="archive-article-heading"><Heading>{entry.title || '제목을 입력해 주세요'}</Heading><div className="archive-meta"><span className="archive-category">{entry.category}</span><span>{entry.author}</span><time dateTime={entry.date}>{entry.date.replaceAll('-', '. ')}</time></div>{entry.summary && <p className="archive-intro">{entry.summary}</p>}</header>
     {entry.image && <figure className="archive-figure"><ArchiveImage key={entry.image} src={entry.image} alt={entry.imageAlt}/>{!preview && <figcaption><a href={entry.image} target="_blank" rel="noreferrer" className="text-link">이미지 원본 보기 <ExternalLink size={14}/></a></figcaption>}</figure>}
     {isSafeLink(entry.audio) && <AudioPlayer key={entry.audio} src={entry.audio} title={entry.title || '음악 미리보기'}/>}
-    {entry.body && <div className="archive-prose">{entry.body.split(/\n\s*\n/).map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>}
+    {entry.body && (entry.category === '개발일지' ? <MarkdownViewer value={entry.body}/> : <div className="archive-prose">{entry.body.split(/\n\s*\n/).map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>)}
     {isSafeLink(entry.link) && <a className="button button-outline archive-external" href={entry.link} target="_blank" rel="noreferrer">{entry.category === '음악' ? '외부에서 음악 감상하기' : '관련 링크 열기'} <ExternalLink size={16}/></a>}
   </article>;
 }
