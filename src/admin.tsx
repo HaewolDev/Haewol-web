@@ -5,6 +5,8 @@ import { BookOpen, Check, Eye, FileUp, Folder, Heart, History, LockKeyhole, LogO
 import { JellyfishMark } from './components';
 import { BackupButton } from './pages';
 import { ProfilePhotoField } from './profile-photo-field';
+import { MemberEditorCard } from './member-editor-card';
+import { useMemberDrag } from './lib/use-member-drag';
 import { ArchiveEditor } from './archive-editor';
 import { validateContent, type SiteContent } from './lib/content';
 import { localEditorEnabled, supabase } from './lib/supabase';
@@ -97,11 +99,23 @@ export default function Admin() {
 function Editor({ local, onLogout }: { local: boolean; onLogout: () => Promise<void> }) {
   const { content, save, loading, loadError, reload } = useContent();
   const [draft, setDraft] = useState<SiteContent>(() => structuredClone(content));
+  // Editor identities stay stable when a member moves or their editable slug changes.
+  const [memberKeys, setMemberKeys] = useState<string[]>(() => content.members.map(() => crypto.randomUUID()));
+  const [collapsedMembers, setCollapsedMembers] = useState<Set<string>>(() => new Set());
+  const [orderMessage, setOrderMessage] = useState('');
   const [baseline, setBaseline] = useState(() => JSON.stringify(content));
   const [params] = useSearchParams();
   const [tab, setTab] = useState<Tab>(() => tabs.find(item => item.id === params.get('tab'))?.id ?? 'projects');
   const [saving, setSaving] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
+  const memberDrag = useMemberDrag(photoBusy || saving || tab !== 'members', (key, target) => {
+    const from = memberKeys.indexOf(key);
+    const index = memberKeys.indexOf(target.key);
+    if (index < 0) return;
+    const insertion = index + (target.position === 'after' ? 1 : 0);
+    moveMember(from, insertion - (from < insertion ? 1 : 0));
+  });
+  const { draggedMember, memberDrop } = memberDrag;
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<{ kind: 'projects' | 'members' | 'archive'; id: string; name: string } | null>(null);
@@ -117,7 +131,10 @@ function Editor({ local, onLogout }: { local: boolean; onLogout: () => Promise<v
   const dirtyRef = useRef(dirty);
   dirtyRef.current = dirty;
   useEffect(() => {
-    if (!dirtyRef.current) { setDraft(structuredClone(content)); setBaseline(JSON.stringify(content)); }
+    if (!dirtyRef.current) {
+      setMemberKeys(keys => content.members.map(member => keys[draft.members.findIndex(entry => entry.id === member.id)] ?? crypto.randomUUID()));
+      setDraft(structuredClone(content)); setBaseline(JSON.stringify(content));
+    }
   }, [content]);
   useEffect(() => {
     const beforeLeave = (event: BeforeUnloadEvent) => { if (dirty || photoBusy) { event.preventDefault(); event.returnValue = ''; } };
@@ -134,6 +151,25 @@ function Editor({ local, onLogout }: { local: boolean; onLogout: () => Promise<v
   function updateEntry(kind: 'projects' | 'members', index: number, key: string, value: string | boolean) {
     setDraft(previous => ({ ...previous, [kind]: previous[kind].map((item, i) => i === index ? { ...item, [key]: value } : item) })); setMessage('');
   }
+  function expandMember(key: string, expanded: boolean) {
+    setCollapsedMembers(previous => {
+      const next = new Set(previous);
+      if (expanded) next.delete(key); else next.add(key);
+      return next;
+    });
+  }
+  function moveMember(from: number, to: number) {
+    if (photoBusy || saving || from === to || from < 0 || to < 0 || from >= draft.members.length || to >= draft.members.length) return;
+    const move = <T,>(items: T[]) => {
+      const next = [...items];
+      next.splice(to, 0, next.splice(from, 1)[0]);
+      return next;
+    };
+    setDraft(previous => ({ ...previous, members: move(previous.members) }));
+    setMemberKeys(move);
+    setMessage('');
+    setOrderMessage(`${draft.members[from].name || '새 팀원'} 프로필을 ${to + 1}번째로 이동했습니다. 변경 사항을 저장해 주세요.`);
+  }
   async function persist(event: FormEvent) {
     event.preventDefault();
     if (photoBusy || saving) return;
@@ -141,6 +177,7 @@ function Editor({ local, onLogout }: { local: boolean; onLogout: () => Promise<v
     try {
       const valid = validateContent(draft);
       await save(valid); setDraft(valid); setBaseline(JSON.stringify(valid));
+      setOrderMessage('');
       setMessage(local ? '이 브라우저에 저장했습니다. 사이트 보기에서 확인해 보세요.' : '사이트에 변경 사항을 저장했습니다.');
     } catch (err) { setError(err instanceof Error ? err.message : '저장하지 못했습니다. 다시 시도해 주세요.'); }
     finally { setSaving(false); }
@@ -152,7 +189,8 @@ function Editor({ local, onLogout }: { local: boolean; onLogout: () => Promise<v
       if (file.size > 20_000_000) throw new Error('20MB 이하의 콘텐츠 JSON 파일만 가져올 수 있습니다.');
       const incoming = validateContent(JSON.parse(await file.text()));
       if (dirty && !window.confirm('현재 저장하지 않은 변경 사항을 가져온 콘텐츠로 교체할까요?')) return;
-      setDraft(incoming); setMessage('백업을 불러왔습니다. 내용을 확인한 후 저장해 주세요.');
+      setDraft(incoming); setMemberKeys(incoming.members.map(() => crypto.randomUUID())); setCollapsedMembers(new Set()); memberDrag.cancel(); setOrderMessage('');
+      setMessage('백업을 불러왔습니다. 내용을 확인한 후 저장해 주세요.');
     } catch (err) { setError(err instanceof Error ? err.message : '유효한 해월 콘텐츠 백업 파일이 아닙니다.'); }
     finally { if (fileRef.current) fileRef.current.value = ''; }
   }
@@ -168,7 +206,35 @@ function Editor({ local, onLogout }: { local: boolean; onLogout: () => Promise<v
     {tab === 'archive' && <ArchiveEditor entries={draft.archive} local={local} onChange={archive => { setDraft(previous => ({ ...previous, archive })); setMessage(''); }} onDelete={entry => setDeleteTarget({ kind: 'archive', id: entry.id, name: entry.title || '제목 없는 게시물' })} onBusyChange={setPhotoBusy}/>}
     {tab === 'history' && <section className="editor-section"><h3>연혁</h3><Field label="연혁" value={draft.site.history} onChange={v => changeSite('history', v)} multiline required={false} help="날짜와 내용을 한 줄에 하나씩 입력해 주세요. 입력한 순서대로 해월 소개에 표시됩니다."/></section>}
     {tab === 'projects' && <><p className="editor-help">프로젝트 이름, 이미지, 상세 소개를 관리합니다. 실제 정보로 바꾼 뒤 ‘예시 표시’를 해제해 주세요.</p>{draft.projects.map((project, index) => <section className="editor-section entry-editor" key={index}><div className="entry-heading"><h3>{project.name || '새 프로젝트'}</h3><button type="button" className="icon-button danger" aria-label={`${project.name} 삭제`} onClick={() => setDeleteTarget({ kind: 'projects', id: project.id, name: project.name })}><Trash2 size={17}/></button></div><div className="field-grid"><Field label="프로젝트 이름" value={project.name} onChange={v => updateEntry('projects', index, 'name', v)}/><Field label="주소 슬러그" value={project.id} onChange={v => updateEntry('projects', index, 'id', v)} help="예: echoes-of-the-tide"/><Field label="영문 제목" value={project.subtitle} onChange={v => updateEntry('projects', index, 'subtitle', v)}/><Field label="장르" value={project.genre} onChange={v => updateEntry('projects', index, 'genre', v)}/><label className="field"><span>진행 상태</span><select value={project.status} onChange={e => updateEntry('projects', index, 'status', e.target.value)}>{['개발 중', '공개 예정', '출시'].map(s => <option key={s}>{s}</option>)}</select></label><label className="field"><span>기본 표지 테마</span><select value={project.theme} onChange={e => updateEntry('projects', index, 'theme', e.target.value)}><option value="tide">잔향의 바다 · 보라</option><option value="orbit">달의 궤도 · 남색</option><option value="garden">빛의 정원 · 민트</option></select></label></div><Field label="프로젝트 소개" value={project.description} onChange={v => updateEntry('projects', index, 'description', v)} multiline/><Field label="표지 이미지 URL" value={project.image} onChange={v => updateEntry('projects', index, 'image', v)} required={false} help="https:// 이미지 주소 또는 /images/파일명. 비워 두면 기본 표지를 사용합니다."/><Field label="플레이 · 프로젝트 URL" value={project.link} onChange={v => updateEntry('projects', index, 'link', v)} required={false} type="url"/><div className="toggle-row"><Toggle checked={project.featured} onChange={v => updateEntry('projects', index, 'featured', v)}>홈에 표시 (최대 3개)</Toggle><Toggle checked={project.demo} onChange={v => updateEntry('projects', index, 'demo', v)}>콘셉트 예시 표시</Toggle></div></section>)}{!draft.projects.length && <p className="editor-empty">등록된 프로젝트가 없습니다. 첫 프로젝트를 추가해 주세요.</p>}<button type="button" className="button button-outline" onClick={() => setDraft(prev => ({ ...prev, projects: [...prev.projects, { id: `project-${crypto.randomUUID().slice(0, 8)}`, name: '새 프로젝트', subtitle: '', genre: '', status: '공개 예정', description: '', theme: 'tide', image: '', link: '', featured: false, demo: false }] }))}><Plus size={17}/>프로젝트 추가</button></>}
-    {tab === 'members' && <><p className="editor-help">팀원의 소개와 프로필 사진을 관리합니다. 수정한 뒤 변경 사항을 저장해 주세요.</p>{draft.members.map((member, index) => <section key={index} className="editor-section entry-editor"><div className="entry-heading"><h3>{member.name || '새 팀원'}</h3><button type="button" className="icon-button danger" aria-label={`${member.name} 삭제`} onClick={() => setDeleteTarget({ kind: 'members', id: member.id, name: member.name })}><Trash2 size={17}/></button></div><div className="field-grid"><Field label="이름 · 닉네임" value={member.name} onChange={v => updateEntry('members', index, 'name', v)}/><Field label="주소 슬러그" value={member.id} onChange={v => updateEntry('members', index, 'id', v)}/><Field label="역할" value={member.role} onChange={v => updateEntry('members', index, 'role', v)}/><label className="field"><span>프로필 색상</span><select value={member.theme} onChange={e => updateEntry('members', index, 'theme', e.target.value)}><option value="lilac">라일락</option><option value="mint">민트</option><option value="rose">로즈</option><option value="blue">블루</option></select></label></div><Field label="한 줄 소개" value={member.tagline} onChange={v => updateEntry('members', index, 'tagline', v)}/><Field label="자기소개" value={member.bio} onChange={v => updateEntry('members', index, 'bio', v)} multiline/><Field label="활동 분야" value={member.skills} onChange={v => updateEntry('members', index, 'skills', v)} help="쉼표로 구분해 주세요. 예: 기획, 스토리, 레벨 디자인"/><ProfilePhotoField member={member} local={local} onChange={v => updateEntry('members', index, 'image', v)} onBusyChange={setPhotoBusy}/><Field label="프로필 이미지 URL" value={member.image} onChange={v => updateEntry('members', index, 'image', v)} required={false} help="사진을 올리면 주소가 자동으로 입력됩니다. 공개 HTTPS 이미지 주소를 직접 입력해도 됩니다."/><Field label="포트폴리오 URL" value={member.link} onChange={v => updateEntry('members', index, 'link', v)} required={false} type="url"/></section>)}{!draft.members.length && <p className="editor-empty">등록된 팀원이 없습니다. 첫 프로필을 추가해 주세요.</p>}<button className="button button-outline" type="button" onClick={() => setDraft(prev => ({ ...prev, members: [...prev.members, { id: `member-${crypto.randomUUID().slice(0, 8)}`, name: '새 팀원', role: '', tagline: '', bio: '', skills: '', theme: 'lilac', image: '', link: '', demo: false }] }))}><Plus size={17}/>팀원 추가</button></>}
+    {tab === 'members' && <>
+      <div className="member-list-toolbar">
+        <p className="editor-help" id="member-order-help">왼쪽 손잡이를 드래그하거나 위·아래 버튼으로 순서를 바꿀 수 있어요. 손잡이에서는 방향키도 사용할 수 있습니다. 수정한 뒤 변경 사항을 저장해 주세요.</p>
+        {draft.members.length > 0 && <div className="member-list-actions">
+          <button type="button" className="button button-outline button-small" onClick={() => setCollapsedMembers(new Set(memberKeys))}>모두 접기</button>
+          <button type="button" className="button button-outline button-small" onClick={() => setCollapsedMembers(new Set())}>모두 펼치기</button>
+        </div>}
+      </div>
+      <p className="visually-hidden" role="status" aria-live="polite" aria-atomic="true">{orderMessage}</p>
+      {draft.members.map((member, index) => {
+        const key = memberKeys[index];
+        return <MemberEditorCard key={key} member={member} index={index} count={draft.members.length}
+          expanded={!collapsedMembers.has(key)} onExpandedChange={expanded => expandMember(key, expanded)}
+          disabled={photoBusy || saving} dragging={draggedMember === key}
+          dropPosition={draggedMember && draggedMember !== key && memberDrop?.key === key ? memberDrop.position : null}
+          editorKey={key} onPointerDown={event => memberDrag.start(key, event)}
+          onPointerMove={memberDrag.move} onPointerUp={memberDrag.finish} onDragCancel={memberDrag.cancel}
+          onMove={to => moveMember(index, to)}
+          onDelete={() => setDeleteTarget({ kind: 'members', id: member.id, name: member.name })}>
+          <div className="field-grid"><Field label="이름 · 닉네임" value={member.name} onChange={v => updateEntry('members', index, 'name', v)}/><Field label="주소 슬러그" value={member.id} onChange={v => updateEntry('members', index, 'id', v)}/><Field label="역할" value={member.role} onChange={v => updateEntry('members', index, 'role', v)}/><label className="field"><span>프로필 색상</span><select value={member.theme} onChange={e => updateEntry('members', index, 'theme', e.target.value)}><option value="lilac">라일락</option><option value="mint">민트</option><option value="rose">로즈</option><option value="blue">블루</option></select></label></div><Field label="한 줄 소개" value={member.tagline} onChange={v => updateEntry('members', index, 'tagline', v)}/><Field label="자기소개" value={member.bio} onChange={v => updateEntry('members', index, 'bio', v)} multiline/><Field label="활동 분야" value={member.skills} onChange={v => updateEntry('members', index, 'skills', v)} help="쉼표로 구분해 주세요. 예: 기획, 스토리, 레벨 디자인"/><ProfilePhotoField member={member} local={local} onChange={v => updateEntry('members', index, 'image', v)} onBusyChange={setPhotoBusy}/><Field label="프로필 이미지 URL" value={member.image} onChange={v => updateEntry('members', index, 'image', v)} required={false} help="사진을 올리면 주소가 자동으로 입력됩니다. 공개 HTTPS 이미지 주소를 직접 입력해도 됩니다."/><Field label="포트폴리오 URL" value={member.link} onChange={v => updateEntry('members', index, 'link', v)} required={false} type="url"/>
+        </MemberEditorCard>;
+      })}
+      {!draft.members.length && <p className="editor-empty">등록된 팀원이 없습니다. 첫 프로필을 추가해 주세요.</p>}
+      <button className="button button-outline" type="button" onClick={() => {
+        setMemberKeys(previous => [...previous, crypto.randomUUID()]);
+        setDraft(prev => ({ ...prev, members: [...prev.members, { id: `member-${crypto.randomUUID().slice(0, 8)}`, name: '새 팀원', role: '', tagline: '', bio: '', skills: '', theme: 'lilac', image: '', link: '', demo: false }] }));
+        setMessage('');
+      }}><Plus size={17}/>팀원 추가</button>
+    </>}
     {tab === 'recruitment' && <>{(['haewol', 'igt'] as const).map(kind => {
       const item = draft.recruitment[kind];
       const update = (key: string, value: string | boolean) => setDraft(prev => ({ ...prev, recruitment: { ...prev.recruitment, [kind]: { ...prev.recruitment[kind], [key]: value } } }));
@@ -176,7 +242,7 @@ function Editor({ local, onLogout }: { local: boolean; onLogout: () => Promise<v
     })}</>}
     {tab === 'support' && <><section className="editor-section"><h3>후원 안내</h3><Field label="후원 페이지 소개" value={draft.site.supportMessage} onChange={v => changeSite('supportMessage', v)} multiline/><div className="notice">현재는 후원 준비 중 화면입니다. 계좌와 결제 기능은 포함하지 않습니다.</div></section><section className="editor-section"><h3>공식 채널</h3><p className="editor-help">등록한 주소만 하단에 표시됩니다. 아직 없는 채널은 비워 두세요.</p><Field label="문의 이메일" value={draft.site.contactEmail} onChange={v => changeSite('contactEmail', v)} type="email" required={false}/><Field label="Discord 초대 URL" value={draft.site.discordUrl} onChange={v => changeSite('discordUrl', v)} type="url" required={false}/><Field label="GitHub URL" value={draft.site.githubUrl} onChange={v => changeSite('githubUrl', v)} type="url" required={false}/></section></>}
     </fieldset></form></div></div>
-    <dialog ref={dialogRef} className="confirm-dialog" aria-labelledby="delete-title" onCancel={() => setDeleteTarget(null)}><button className="icon-button dialog-close" aria-label="닫기" onClick={() => setDeleteTarget(null)}><X size={19}/></button><h2 id="delete-title">이 항목을 삭제할까요?</h2><p>‘{deleteTarget?.name}’을 편집 목록에서 제거합니다. 사이트에는 변경 사항을 저장한 뒤 반영됩니다.</p><div className="dialog-actions"><button className="button button-outline" onClick={() => setDeleteTarget(null)}>취소</button><button className="button button-danger" onClick={() => { if (deleteTarget) setDraft(prev => ({ ...prev, [deleteTarget.kind]: prev[deleteTarget.kind].filter(item => item.id !== deleteTarget.id) })); setDeleteTarget(null); }}>삭제하기</button></div></dialog>
+    <dialog ref={dialogRef} className="confirm-dialog" aria-labelledby="delete-title" onCancel={() => setDeleteTarget(null)}><button className="icon-button dialog-close" aria-label="닫기" onClick={() => setDeleteTarget(null)}><X size={19}/></button><h2 id="delete-title">이 항목을 삭제할까요?</h2><p>‘{deleteTarget?.name}’을 편집 목록에서 제거합니다. 사이트에는 변경 사항을 저장한 뒤 반영됩니다.</p><div className="dialog-actions"><button className="button button-outline" onClick={() => setDeleteTarget(null)}>취소</button><button className="button button-danger" onClick={() => { if (deleteTarget) { if (deleteTarget.kind === 'members') setMemberKeys(keys => keys.filter((_key, index) => draft.members[index].id !== deleteTarget.id)); setDraft(prev => ({ ...prev, [deleteTarget.kind]: prev[deleteTarget.kind].filter(item => item.id !== deleteTarget.id) })); setMessage(''); } setDeleteTarget(null); }}>삭제하기</button></div></dialog>
     <dialog ref={leaveDialogRef} className="confirm-dialog" aria-labelledby="leave-title" onCancel={() => { if (blocker.state === 'blocked') blocker.reset(); }}><h2 id="leave-title">변경 사항을 남겨 두고 떠날까요?</h2><p>아직 저장하지 않은 내용이 있습니다. 편집을 계속하거나, 변경 사항을 버리고 페이지를 이동할 수 있어요.</p><div className="dialog-actions"><button className="button button-outline" onClick={() => { if (blocker.state === 'blocked') blocker.reset(); }}>계속 편집하기</button><button className="button button-danger" onClick={() => { if (blocker.state === 'blocked') blocker.proceed(); }}>저장하지 않고 이동</button></div></dialog>
   </div>;
 }
