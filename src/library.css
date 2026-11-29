@@ -24,7 +24,7 @@
 .library-empty { text-align: center; }
 .library-detail { max-width: 1120px; }
 .archive-article-heading { max-width: 760px; margin: 0 auto 40px; }
-.archive-article-heading h1 { font-size: clamp(2rem, 4vw, 3rem); }
+.archive-article-heading h1 { font-size: clamp(2rem, 4.5vw, 3rem); }
 .archive-article-heading .archive-meta { margin-top: 20px; }
 .archive-intro { color: var(--color-muted); font-size: 1.125rem; margin-top: 26px; }
 .archive-figure { margin: 0 0 40px; }

@@ -15,7 +15,7 @@ colors:
 typography:
   display:
     fontFamily: "Tuktakpotato, Noto Sans KR Variable, sans-serif"
-    fontSize: "clamp(3rem, 5.2vw, 4.625rem)"
+    fontSize: "clamp(3rem, 5.85vw, 4.625rem)"
     fontWeight: 600
     lineHeight: 1.38
     letterSpacing: "-0.04em"
@@ -62,7 +62,7 @@ components:
 
 ## Typography
 
-한국어와 영문 모두 사용자가 제공한 뚝딱감자체(Tuktakpotato)를 자체 호스팅합니다. 제목, 본문, 메뉴, 입력 필드와 마크다운 편집·코드 영역은 `--font-body`를 공유합니다. 원본 TTF는 단일 굵기(폰트 메타데이터 기준 500)이며, `font-synthesis: none`으로 원본 형태를 유지합니다. 글꼴에 없는 문자는 Noto Sans KR Variable로 표시합니다. 메인 제목은 화면 폭에 따라 크기가 조정되고 줄바꿈은 CMS 입력을 따릅니다. 제목은 단어를 우선 보존하고, 지나치게 긴 콘텐츠는 영역 안에서 줄바꿈합니다. 본문은 기본 16px이며 큰 소개 문구는 17px입니다. 작은 메타데이터와 표지 장식 문구는 정보의 우선순위를 낮춰 표시합니다.
+한국어와 영문 모두 사용자가 제공한 뚝딱감자체(Tuktakpotato)를 자체 호스팅합니다. 제목, 본문, 메뉴, 입력 필드와 마크다운 편집·코드 영역은 `--font-body`를 공유합니다. 원본 TTF는 단일 굵기(폰트 메타데이터 기준 500)이며, `font-synthesis: none`으로 원본 형태를 유지합니다. 글꼴에 없는 문자는 Noto Sans KR Variable로 표시합니다. 메인 제목은 화면 폭에 따라 크기가 조정되고 줄바꿈은 CMS 입력을 따릅니다. 제목은 단어를 우선 보존하고, 지나치게 긴 콘텐츠는 영역 안에서 줄바꿈합니다. 루트 글자 크기는 브라우저 기본값의 112.5%로, 기본 설정에서 본문은 18px이며 큰 소개 문구는 약 19px입니다. rem 기반 제목·메뉴·입력 필드와 작은 안내 문구를 함께 확대하고, 유동형 제목의 vw 값도 같은 12.5% 비율로 조정합니다. 브라우저의 기본 글자 크기와 확대 설정을 존중합니다. 작은 메타데이터와 표지 장식 문구는 정보의 우선순위를 낮춰 표시합니다.
 
 ## Layout
 
